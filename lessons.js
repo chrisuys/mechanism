@@ -209,4 +209,70 @@ const lessons = [
       return "Gap " + Math.round(14 + 40 * v) + " mm  ·  North → South";
     },
   },
+  {
+    id: "piston",
+    cover: 6,
+    title: "Piston and Crank",
+    cat: "Mechanical",
+    minutes: 3,
+    text: "A piston slides in a straight cylinder. A connecting rod links it to a pin that circles the crankshaft. The distance between the piston’s highest and lowest positions is its stroke.",
+    tip: "Change the crank radius and follow the orange pin.",
+    speed: () => 2.2,
+    draw(c, v, t) {
+      const r = 13 + 13 * v,
+        x = 210 + r * Math.sin(t),
+        y = 141 - r * Math.cos(t),
+        top = y - Math.sqrt(80 ** 2 - (x - 210) ** 2);
+      for (let i of [177, 239]) box(c, i, 7, 4, 105, blue);
+      disk(c, 210, 141, 40, ink);
+      disk(c, 210, 141, 4, "white");
+      c.strokeStyle = "#e29719";
+      c.lineWidth = 10;
+      c.beginPath();
+      c.moveTo(210, top);
+      c.lineTo(x, y);
+      c.stroke();
+      box(c, 182, top - 22, 56, 34, "#9cabb4");
+      for (let i of [17, 11]) box(c, 182, top - i, 56, 3);
+      disk(c, 210, top, 6, ink);
+      disk(c, x, y, 8, orange);
+      return "Stroke " + (40 + 40 * v).toFixed(1) + " mm";
+    },
+  },
+  {
+    id: "belt",
+    cover: 7,
+    title: "Belt Drive",
+    cat: "Mechanical",
+    minutes: 3,
+    text: "A flexible belt carries motion between two shafts. With a good grip, both pulley rims move at the same speed. A larger pulley needs more belt to complete each turn.",
+    tip: "Vary the drive speed. Count turns using the dots.",
+    speed: (v) => 3.6 * v,
+    draw(c, v, t) {
+      const a = Math.asin(33 / 175);
+      c.beginPath();
+      c.arc(120, 95, 33, Math.PI / 2 + a, -Math.PI / 2 - a);
+      c.arc(295, 95, 66, -Math.PI / 2 - a, Math.PI / 2 + a);
+      c.closePath();
+      c.lineWidth = 9;
+      c.strokeStyle = ink;
+      c.stroke();
+      for (let [x, r, b, color] of [
+        [120, 33, t, orange],
+        [295, 66, t / 2, blue],
+      ]) {
+        disk(c, x, 95, r, color);
+        disk(c, x, 95, r * 0.69, "white");
+        disk(c, x, 95, 11, ink);
+        disk(
+          c,
+          x + 0.82 * r * Math.cos(b),
+          95 + 0.82 * r * Math.sin(b),
+          5,
+          "white",
+        );
+      }
+      return "Output " + Math.round(v * 300) + " rpm";
+    },
+  },
 ];

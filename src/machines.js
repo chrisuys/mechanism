@@ -123,6 +123,196 @@ export function machine(
     }
   }
   let phase = 0;
+  if (id === "piston") {
+    const block = group(scene),
+      slider = group(scene),
+      rod = group(scene),
+      crank = at(group(scene), 0, -1.53),
+      pin = group(crank);
+    // Half cylinder leaves the wrist pin and connecting rod exposed.
+    function sleeve(r, R, y, h, m) {
+      const p = [
+        [r, y],
+        [R, y],
+        [R, y + h],
+        [r, y + h],
+        [r, y],
+      ].map(([x, y]) => new T.Vector2(x, y));
+      mesh(block, new T.LatheGeometry(p, 56, pi / 2, pi), m);
+      for (let s of [-1, 1])
+        box(block, m, (s * (r + R)) / 2, y + h / 2, 0, R - r, h, 0.04, 0.007);
+    }
+    sleeve(0.84, 1, -0.34, 2.87, paint);
+    for (let j = 0; j < 10; j++)
+      sleeve(0.98, 1.19, -0.27 + j * 0.28, 0.09, steel);
+    for (let y of [-0.42, 2.46]) sleeve(0.84, 1.25, y, 0.16, chrome);
+    for (let s of [-1, 1]) {
+      band(at(group(block), s * 1.1, 0, -0.21), black, 0.079, -0.45, 3.15);
+      band(at(group(block), s * 1.1, 0, -0.21), gold, 0.125, 2.62, 0.1);
+    }
+    band(slider, steel, 0.81, -0.38, 0.98, 0.045, 0.68);
+    band(slider, chrome, 0.81, 0.57, 0.12);
+    for (let y of [0.19, 0.34, 0.49])
+      band(slider, black, 0.82, y, 0.068, 0.009, 0.78);
+    const wrist = axis(slider, 0, 0, 0);
+    band(wrist, black, 0.235, -0.82, 1.64);
+    band(wrist, chrome, 0.18, 0.815, 0.07, 0.02, 0.087);
+    const shaft = axis(crank, 0, 0, 0);
+    band(shaft, steel, 0.32, -1.6, 1.15);
+    band(shaft, black, 1.13, -0.85, 0.38);
+    band(shaft, steel, 1.16, -0.72, 0.18, 0.02, 0.99);
+    band(shaft, paint, 0.99, -0.5, 0.14);
+    bolts(shaft, 10, 0.898, -0.35, 0.064);
+    box(crank, orange, 0, 0.22, -0.28, 0.52, 1.66, 0.18, 0.085);
+    box(crank, orange, 0, -0.65, -0.26, 1.23, 0.54, 0.23, 0.11);
+    stud(crank, 0, 0, -0.17);
+    const journal = axis(pin, 0, 0, 0);
+    band(journal, chrome, 0.202, -0.23, 0.64);
+    band(journal, black, 0.165, 0.41, 0.045);
+    band(journal, orange, 0.114, 0.456, 0.025);
+    box(rod, gold, 0, 1.225, 0, 0.315, 2.45, 0.24, 0.06);
+    for (let s of [-1, 1])
+      box(rod, copper, 0, 1.25, s * 0.119, 0.115, 1.76, 0.017, 0.008);
+    for (let y of [0, 2.45]) {
+      const end = axis(rod, 0, y, 0);
+      band(end, gold, y ? 0.29 : 0.375, -0.16, 0.32, 0.025, 0.2);
+      band(end, chrome, 0.266, 0.16, 0.048, 0.01, 0.204);
+    }
+    return {
+      scale: [1.13, 1.06, 1.18],
+      focus(i) {
+        block.visible = i !== 1;
+        return [
+          [0.46, 0.2, 1],
+          [0, 0, 1],
+          [0.86, 0.27, 1],
+        ][i];
+      },
+      update(dt, speed, v, e) {
+        phase += dt * speed * 2.2;
+        const r = 0.4 + 0.4 * v,
+          x = r * Math.sin(phase),
+          y = -1.53 + r * Math.cos(phase);
+        crank.rotation.z = -phase;
+        pin.position.y = r;
+        slider.position.y = y + Math.sqrt(2.45 ** 2 - x * x);
+        rod.position.set(x, y, 0.85 * e);
+        rod.rotation.z = Math.asin(x / 2.45);
+        block.position.z = -1.2 * e;
+        slider.position.z = 1.7 * e;
+        crank.position.z = -0.45 * e;
+      },
+    };
+  }
+  if (id === "belt") {
+    const base = group(scene),
+      drive = group(scene),
+      loop = group(scene);
+    box(base, paint, -0.32, 0, -0.93, 4.84, 1.4, 0.26, 0.12);
+    const wheels = [0.72, 1.44].map((r, i) => {
+      const x = i ? 1.18 : -1.92,
+        g = at(group(drive), x),
+        a = axis(g, 0, 0, 0),
+        mount = axis(base, x, 0, -0.81),
+        m = i ? steel : gold;
+      band(mount, black, 0.59, 0, 0.22);
+      bolts(mount, 8, 0.49, 0.22, 0.055);
+      band(mount, chrome, 0.205, 0.15, 1.18);
+      band(a, m, r, -0.27, 0.54, 0.025, r - 0.16);
+      for (let z of [-0.31, 0.27])
+        band(a, chrome, r + 0.038, z, 0.04, 0.009, r - 0.085);
+      band(a, m, 0.38, -0.36, 0.72, 0.025, 0.21);
+      for (let j = 0; j < 6; j++) {
+        const spoke = group(g);
+        spoke.rotation.z = (tau * j) / 6;
+        box(spoke, m, r / 2, 0, 0, r - 0.18, 0.16, 0.29, 0.046);
+      }
+      band(a, black, 0.31, 0.36, 0.07, 0.01, 0.21);
+      band(a, chrome, 0.2, 0.42, 0.052);
+      bolts(a, 4, 0.256, 0.43, 0.034);
+      at(bead(g, glow, 0.092), r - 0.107, 0, 0.327);
+      return g;
+    });
+    // Piecewise arc length of the external tangents and both wraps.
+    const a = Math.asin(0.72 / 3.1),
+      h = pi / 2 + a,
+      L = 3.1 * Math.cos(a),
+      big = 2 * h * 1.44,
+      total = 2 * L + big + (tau - 2 * h) * 0.72;
+    function track(d) {
+      if (d < L)
+        return [
+          -1.92 - 0.72 * Math.sin(a) + d * Math.cos(a),
+          0.72 * Math.cos(a) + d * Math.sin(a),
+          a,
+        ];
+      if (d < L + big) {
+        const t = h - (d - L) / 1.44;
+        return [1.18 + 1.44 * Math.cos(t), 1.44 * Math.sin(t), t - pi / 2];
+      }
+      if (d < 2 * L + big) {
+        const t = 2 * L + big - d;
+        return [
+          -1.92 - 0.72 * Math.sin(a) + t * Math.cos(a),
+          -0.72 * Math.cos(a) - t * Math.sin(a),
+          pi - a,
+        ];
+      }
+      const t = -h - (d - 2 * L - big) / 0.72;
+      return [-1.92 + 0.72 * Math.cos(t), 0.72 * Math.sin(t), t - pi / 2];
+    }
+    const pts = [];
+    for (let i = 0; i <= 200; i++) {
+      const [x, y, t] = track((i * total) / 200);
+      for (const [r, z] of [
+        [0, -0.235],
+        [0.095, -0.235],
+        [0.095, 0.235],
+        [0, 0.235],
+      ])
+        pts.push(x - r * Math.sin(t), y + r * Math.cos(t), z);
+    }
+    const geo = new T.BufferGeometry(),
+      idx = [];
+    for (let i = 0; i < 200; i++)
+      for (let j = 0; j < 4; j++) {
+        const p = 4 * i + j,
+          q = 4 * i + ((j + 1) % 4);
+        idx.push(p, q, p + 4, q, q + 4, p + 4);
+      }
+    geo.setIndex(idx);
+    geo.setAttribute("position", new T.Float32BufferAttribute(pts, 3));
+    geo.computeVertexNormals();
+    mesh(loop, geo, mat(0x273445, 0.15, 0.56));
+    const marks = Array.from({ length: 14 }, () =>
+      box(loop, glow, 0, 0, 0, 0.058, 0.1, 0.48, 0.006),
+    );
+    return {
+      scale: [0.86, 0.84, 1.08],
+      focus(i) {
+        base.visible = i !== 1;
+        return [
+          [0.26, 0.31, 1],
+          [0, 0, 1],
+          [0.72, 0.43, 1],
+        ][i];
+      },
+      update(dt, speed, v, e) {
+        phase += dt * speed * v * 3.6;
+        wheels[0].rotation.z = -phase;
+        wheels[1].rotation.z = -phase / 2;
+        base.position.z = -1.4 * e;
+        loop.position.z = 1.2 * e;
+        marks.forEach((b, j) => {
+          const [x, y, t] = track(
+            (phase * 0.72 + (j * total) / marks.length) % total,
+          );
+          at(b, x - 0.05 * Math.sin(t), y + 0.05 * Math.cos(t), 0);
+          b.rotation.z = t;
+        });
+      },
+    };
+  }
   if (id === "gears") {
     const input = at(group(scene), -1.8),
       output = at(group(scene), 0.9);

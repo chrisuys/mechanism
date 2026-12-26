@@ -1,4 +1,14 @@
 const episodes = {
+  piston: [
+    "piston-and-crank",
+    "Trace a crankpin’s circle and see how an engine turns straight piston travel into shaft rotation.",
+    "Can you set the piston stroke to 80 mm?",
+  ],
+  belt: [
+    "belt-drive",
+    "Follow a moving belt between two pulleys and see why the larger wheel turns more slowly.",
+    "Can you get 300 rpm from the silver pulley?",
+  ],
   differential: [
     "car-differential",
     "See how two wheels on the same axle can turn at different speeds without dragging a tyre through a corner.",
@@ -428,6 +438,14 @@ function openReading(l) {
 
 function addChallenge(lesson, slider) {
   const challenges = {
+    piston: [
+      100,
+      "The pin circles 40 mm from the shaft center, giving an 80 mm stroke.",
+    ],
+    belt: [
+      100,
+      "The 600 rpm driver turns the larger pulley at half speed, or 300 rpm.",
+    ],
     differential: [
       -40,
       "The right wheel gains 40 rpm while the left loses 40. Their average stays at 100.",

@@ -267,6 +267,78 @@ const sessions = {
       "The north-seeking end still points toward the south pole, which is now on the opposite side.",
     ),
   ],
+  piston: [
+    question(
+      "What happens to piston travel if the crankpin moves farther from the shaft center?",
+      ["It gets shorter", "It gets longer", "It stays the same"],
+      1,
+      "The pin traces a larger circle. Watch what happens to the piston at each end of its travel.",
+    ),
+    experiment(
+      "Select a 20 mm crank radius. How far does the piston travel from top to bottom?",
+      0,
+      0,
+      "It moves 40 mm. At one end the pin sits 20 mm above the shaft center. At the other it sits 20 mm below.",
+      "Tap 20 mm under the slider.",
+    ),
+    experiment(
+      "Double the radius. Compare the stroke with the unchanged rod length.",
+      1,
+      100,
+      "The stroke doubles to 80 mm. The rod still measures 122.5 mm between its pivots.",
+      "Choose 40 mm to double the radius.",
+    ),
+    question(
+      "A compressor needs a 60 mm stroke. Where should its crankpin sit?",
+      ["60 mm from center", "120 mm from center", "30 mm from center"],
+      2,
+      "The stroke spans the full diameter, so divide 60 mm by two.",
+      "The radius is half the stroke.",
+    ),
+    question(
+      "What lets the rod tilt while the piston slides straight?",
+      ["A pivot at each end", "A rod that stretches", "A cylinder that swings"],
+      0,
+      "The wrist pin and crankpin act as pivots. The rigid connecting rod can change angle without changing length.",
+      "Look at the two round joints on the gold rod.",
+    ),
+  ],
+  belt: [
+    question(
+      "A small pulley drives one twice its diameter. Which turns faster?",
+      ["The larger one", "The smaller one", "They tie"],
+      1,
+      "The belt travels the same distance at both rims. The smaller rim completes more turns over that distance.",
+    ),
+    experiment(
+      "Set the gold driver to 300 rpm. Check the silver pulley’s speed.",
+      0,
+      50,
+      "The silver pulley turns at 150 revolutions per minute. Its circumference is twice as long.",
+      "Tap 300 rpm below the slider.",
+    ),
+    experiment(
+      "Make the silver output turn at 300 rpm without changing the pulleys.",
+      1,
+      100,
+      "The gold pulley needs 600 rpm. The ratio stays the same when you double the input.",
+      "Select the fastest driver speed.",
+    ),
+    question(
+      "A belt runs over both pulleys without slipping. What must be equal?",
+      ["Turns per minute", "Pulley diameters", "Speed along each rim"],
+      2,
+      "A point on either rim moves with the belt during contact. The pulleys cover equal distances at their rims in different fractions of a turn.",
+      "Think about how far one belt stripe moves in a second.",
+    ),
+    question(
+      "Swap the drive around. The large pulley now drives at 100 rpm. How fast does the small one turn?",
+      ["200 rpm", "50 rpm", "100 rpm"],
+      0,
+      "One large turn pulls enough belt for two small turns. The new output is twice the input speed.",
+      "The smaller pulley needs half as much belt per turn.",
+    ),
+  ],
 };
 
 function startSession(lesson, slider, views) {

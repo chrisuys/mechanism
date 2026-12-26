@@ -77,4 +77,36 @@ const labs = {
     ],
     foot: "Illustrative field lines",
   },
+  piston: {
+    labels: ["Crank radius", "Rod length", "Stroke"],
+    units: "Crank radius",
+    start: 60,
+    presets: ["20 mm", "30 mm", "40 mm"],
+    views: ["Cylinder", "Linkage", "Exploded"],
+    meters: (v) => [
+      (20 + 0.2 * v).toFixed(1) + " mm",
+      "122.5 mm",
+      (40 + 0.4 * v).toFixed(1) + " mm",
+    ],
+    notes: [
+      "Watch the orange crankpin circle the shaft. The gold rod swings from side to side while the piston stays centered in its cylinder.",
+      "At the top and bottom, the rod lines up with the shaft center. The pin travels one radius above and one below it. That makes the stroke twice the radius.",
+      "The large end of the rod fits over the crankpin. The small end pivots on the wrist pin inside the piston. Both joints let the rod tilt.",
+    ],
+    foot: "Adjustable crank · Motion slowed",
+  },
+  belt: {
+    labels: ["Driver", "Diameter ratio", "Output"],
+    units: "Driver speed",
+    start: 40,
+    presets: ["Stop", "300 rpm", "600 rpm"],
+    views: ["Drive", "Pulleys", "Exploded"],
+    meters: (v) => [6 * v + " rpm", "1 : 2", 3 * v + " rpm"],
+    notes: [
+      "Follow the blue stripes on the belt. The gold driver pulls the upper run to the right. Both pulleys turn clockwise when seen from the front.",
+      "One turn of the large pulley takes twice as much belt as one turn of the small one. Watch the bright dots on the rims.",
+      "The frame keeps the shafts parallel. In use the belt grips both rims. If the belt slips, the output falls below the speed predicted here.",
+    ],
+    foot: "Open belt · No slip · Motion slowed",
+  },
 };

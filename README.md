@@ -46,3 +46,9 @@ The share URL opens a video at /learn/<slug>/. Existing /#<id> links open the gu
 Progress and bookmarks use local storage. Progress counts distinct videos played through to the end with at least 90% coverage. Days use local calendar dates. The three daily picks rotate by date. Saved items link to both formats.
 
 The mechanism-stats storage entry records local play, watch, challenge, model, lesson, save, share and completion counts. To enable site-wide measurement, enable Web Analytics in the Vercel project, check custom event availability for the plan, add data-analytics="vercel" to the html tag in index.html and regenerate lesson pages. Without that setting no analytics script is loaded. Use campaign parameters before the hash in social links.
+
+### Piston and crank, belt drive
+
+The slider-crank uses a 122.5 mm rigid rod, a 20–40 mm adjustable crank radius and an inline cylinder. Each model unit represents 50 mm. The crank angle drives the demonstration, with wrist-pin height measured from the shaft as r cos(θ) + √(L² − r² sin²(θ)). One revolution includes a downstroke and an upstroke. The model demonstrates geometry without combustion or load.
+
+The open belt follows external tangents between pulleys with a 1:2 diameter ratio. Both rotate in the same direction. The blue stripes travel by arc length at the speed of the driver rim. The model assumes no slip and ignores belt thickness in the speed ratio.
