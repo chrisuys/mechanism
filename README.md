@@ -36,3 +36,13 @@ The displayed speed is an idealized fraction of no-load speed at 12 V. Playback 
 Add an entry in sessions.js under the same id as the lesson. Each session contains five steps. Start with a prediction, use two experiments with reachable slider targets, then ask two questions with hints. The second experiment starts at the previous target. Experiment views and answer keys are zero-based. Check the targets against the actual preset values in app.js. Keep the wording usable with the 2D fallback.
 
 The first answer is exploratory. The two experiments require interaction, and both final questions require correct answers. Finishing saves completion locally. The browser remembers the current step under session-v1-<id>. Free exploration leaves completion unchanged. Time labels estimate self-paced reading and hands-on time without imposing a countdown.
+
+## Discover and lesson pages
+
+The feed uses the episode entries in discover.js and one active video. For a new episode add media/<id>.mp4, a matching .webp poster and .vtt captions. Keep the id aligned with the lesson. Current clips are 30 seconds with captions burned in and a separate text track. Add the matching control target and explanation in addChallenge. Run `node src/pages.cjs` after editing the HTML template, lesson copy or episode list and commit the resulting learn/ pages and sitemap.xml. Vercel serves these files directly.
+
+The share URL opens a video at /learn/<slug>/. Existing /#<id> links open the guided session. /#model/<id> opens the free model. Arrow keys, wheel, swipes and on-screen controls advance the feed. Playback starts muted unless reduced motion or browser settings prevent autoplay.
+
+Progress and bookmarks use local storage. Progress counts distinct videos played through to the end with at least 90% coverage. Days use local calendar dates. The three daily picks rotate by date. Saved items link to both formats.
+
+The mechanism-stats storage entry records local play, watch, challenge, model, lesson, save, share and completion counts. To enable site-wide measurement, enable Web Analytics in the Vercel project, check custom event availability for the plan, add data-analytics="vercel" to the html tag in index.html and regenerate lesson pages. Without that setting no analytics script is loaded. Use campaign parameters before the hash in social links.

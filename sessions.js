@@ -289,6 +289,7 @@ function startSession(lesson, slider, views) {
     show();
   };
   const next = () => {
+    if (index === 4) record("complete", lesson.id);
     index++;
     show();
   };
@@ -338,7 +339,7 @@ function startSession(lesson, slider, views) {
     controls.hidden = !(free || trial);
     $("#explain").hidden = !free;
     $("#footnote").hidden = !free;
-    mode.textContent = free ? "Return to lesson" : "Explore model";
+    mode.textContent = free ? "Guided lesson" : "Explore model";
     for (const el of [progress, guide, feedback, actions]) el.hidden = free;
     if (free) return;
     if (restore) {
@@ -422,6 +423,7 @@ function startSession(lesson, slider, views) {
       $("#stepName").textContent = "Free exploration";
     }
     free = !free;
+    record(free ? "model" : "lesson", lesson.id);
     show(!free);
   };
   show();

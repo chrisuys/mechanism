@@ -21,70 +21,151 @@ $("#logo").insertAdjacentHTML(
   '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="11" stroke="currentColor" stroke-width="8" fill="none"/><circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="8" stroke-dasharray="5 3.796" fill="none"/></svg>',
 );
 $("#search").innerHTML = icon("Search");
-$("#search").onclick = () => {
-  query.hidden = !query.hidden;
-  query.value = "";
-  render();
-  query.focus();
-};
-const tabs = ["Explore", "Saved", "Completed"];
+Object.assign(paths, {
+  Discover: paths.Explore,
+  Library: "M3 4v16M8 4v16M13 4v16M16 5l5 14",
+  Daily: "M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5 3 3 5-5",
+  Progress: "M4 20v-6m7 6V9m7 11V4",
+  cube: "M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M8 5l9 4",
+  share: "M12 15V2m-5 5 5-5 5 5M5 11H3v10h18V11h-2",
+  lesson: "M12 6Q8 3 2 5v15q6-2 10 0 4-2 10 0V5Q16 3 12 6v14",
+  play: "M6 3l14 9-14 9z",
+  pause: "M7 4v16M17 4v16",
+  mute: "M3 9h4l6-5v16l-6-5H3zM17 10l5 5m0-5-5 5",
+  audio: "M3 9h4l6-5v16l-6-5H3zM16 9q3 3 0 6m3-9q6 6 0 12",
+});
+const tabs = ["Discover", "Library", "Daily", "Saved", "Progress"];
 let category = "All",
   state = JSON.parse(localStorage.mechanism || '{"Saved":[],"Completed":[]}');
+const player = initFeed();
 function toggle(key, id) {
   const list = state[key];
   if (list.includes(id)) list.splice(list.indexOf(id), 1);
   else list.push(id);
   localStorage.mechanism = JSON.stringify(state);
-  render();
+  if (currentTab !== "Discover") render();
 }
-let currentTab = tabs.includes(location.hash.slice(1))
-  ? location.hash.slice(1)
-  : tabs[0];
+const tabFromURL = () =>
+  ({ Explore: "Library", Completed: "Progress" })[location.hash.slice(1)] ||
+  tabs.find((t) => "#" + t === location.hash);
+let currentTab = tabFromURL() || "Discover";
 function render() {
-  const tab = currentTab;
+  const tab = currentTab,
+    watching = tab === "Discover";
   $("nav").innerHTML = tabs
     .map(
       (t) =>
-        `<a class="${tab === t ? "active" : ""}" href="#${t}">${icon(t) + t}</a>`,
+        `<a ${tab === t ? 'class="active" aria-current="page"' : ""} href="/#${t}">${icon(t) + t}</a>`,
     )
     .join("");
-  $("h1").textContent = tab + " lessons";
+  $("#catalog").hidden = watching;
+  $("#feed").hidden = !watching;
+  document.body.classList.toggle("watching", watching);
+  if (watching) {
+    if (!modal.open) player.show(Math.max(0, selectedClip()));
+    return;
+  }
+  player.pause();
+  document.title = tab + " · Mechanism";
+  $("#catalog h1").textContent = tab === "Daily" ? "Today’s discoveries" : tab;
+  $("#summary").innerHTML =
+    tab === "Progress"
+      ? progressInfo()
+      : tab === "Daily"
+        ? `<p class=sub>Three picks for ${new Date().toLocaleDateString("en", { month: "long", day: "numeric" })} · 90 seconds of video</p>`
+        : "";
+  $("section").hidden = tab === "Daily" || tab === "Progress";
   $("section").innerHTML = ["All", ...new Set(lessons.map((l) => l.cat))]
     .map(
       (c) =>
         `<button class="${category === c ? "active" : ""}" onclick="category='${c}';render()">${icon(c) + c}</button>`,
     )
     .join("");
+  let list =
+    tab === "Daily"
+      ? dailyList()
+      : tab === "Saved"
+        ? lessons.filter((l) => state.Saved.includes(l.id))
+        : lessons;
+  if (tab === "Progress") {
+    const ids = [
+      ...new Set([
+        ...stats.history.map((x) => x.id),
+        ...state.Completed,
+        ...stats.watched,
+      ]),
+    ];
+    list = ids.map((id) => lessons.find((l) => l.id === id)).filter(Boolean);
+  }
   $("#grid").innerHTML =
-    lessons
+    list
       .filter(
         (l) =>
-          (tab === "Explore" || state[tab].includes(l.id)) &&
           (category === "All" || category === l.cat) &&
           (l.title + " " + l.cat)
             .toLowerCase()
             .includes(query.value.trim().toLowerCase()),
       )
       .map((l) => {
-        const saved = state.Saved.includes(l.id);
-        const step = Number(localStorage.getItem("session-v1-" + l.id));
-        return `<article><a href="#${l.id}"><img src="${l.cover}.webp" alt=""><div class=meta><span>${icon(l.cat) + l.cat}</span> · ${icon("time")} ${l.minutes} min ${step > 0 && step < 5 ? "· Resume" : ""} ${state.Completed.includes(l.id) ? icon("Completed") : ""}</div><h2>${l.title + icon("arrow")}</h2></a><button aria-label="Save ${l.title}" aria-pressed="${saved}" class="round ${saved ? "saved" : ""}" onclick="toggle('Saved','${l.id}')">${icon("Saved")}</button></article>`;
+        const saved = state.Saved.includes(l.id),
+          step = Number(localStorage.getItem("session-v1-" + l.id));
+        const done = state.Completed.includes(l.id);
+        const status =
+          step > 0 && step < 5
+            ? "Resume · " + (step + 1) + "/5"
+            : done
+              ? "Review lesson"
+              : "Start lesson";
+        return `<article><a href="#${l.id}"><img src="/${l.cover}.webp" alt=""><div class=meta><span>${icon(l.cat) + l.cat}</span> · ${icon("time")} ${l.minutes} min ${done ? icon("Completed") : ""}</div><h2>${l.title + icon("arrow")}</h2></a><button aria-label="Save ${l.title}" aria-pressed="${saved}" class="round ${saved ? "saved" : ""}" onclick="toggle('Saved','${l.id}');if(state.Saved.includes('${l.id}'))record('save','${l.id}')">${icon("Saved")}</button><footer>${episodes[l.id] ? `<a href="${permalink(l)}" data-watch="${l.id}">${icon("play")}${stats.watched.includes(l.id) ? "Replay" : "Watch"} · 30s</a>` : ""}<a href="#${l.id}">${status}</a></footer></article>`;
       })
       .join("") ||
-    "<p>No lessons here yet. Try another filter or explore all lessons.</p>";
+    `<div class=empty><p>${query.value || category !== "All" ? "No matching lessons." : tab === "Saved" ? "Bookmark a discovery to save its video and lesson here." : "Watch a discovery or start a lesson to see your progress."}</p><a href="/#Library">Browse library ${icon("arrow")}</a></div>`;
 }
+function resetCatalog() {
+  category = "All";
+  query.value = "";
+  query.hidden = true;
+}
+$("#search").onclick = () => {
+  if (currentTab !== "Library") {
+    history.pushState(null, "", "/#Library");
+    currentTab = "Library";
+    resetCatalog();
+  }
+  query.hidden = !query.hidden;
+  query.value = "";
+  render();
+  if (!query.hidden) query.focus();
+};
 query.oninput = render;
+document.addEventListener("click", (e) => {
+  const link = e.target.closest("a[data-watch]");
+  if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  const fromLab = modal.open;
+  if (modal.open) modal.close();
+  history.pushState(null, "", link.href);
+  currentTab = "Discover";
+  resetCatalog();
+  render();
+  if (fromLab) player.replay();
+  window.scrollTo(0, 0);
+});
 function route() {
-  modal.classList.remove("lab");
-  delete modal.dataset.lab;
-  const l = lessons.find((l) => "#" + l.id === location.hash);
+  const l = lessons.find(
+    (l) => location.hash === "#" + l.id || location.hash === "#model/" + l.id,
+  );
   if (!l) {
-    modal.close();
-    category = "All";
-    query.value = "";
+    currentTab = tabFromURL() || "Discover";
+    if (modal.open) modal.close();
+    resetCatalog();
     render();
     return;
   }
+  player.pause();
+  modal.className = "";
+  delete modal.dataset.lab;
+  if (!location.hash.startsWith("#model/")) record("lesson", l.id);
   if (sessions[l.id]) {
     openLab(l);
     modal.scrollTop = 0;
@@ -125,18 +206,27 @@ function route() {
   requestAnimationFrame(frame);
 }
 modal.onclose = () => {
-  render();
-  modal.classList.remove("lab");
+  if (modal.open) return;
+  modal.className = "";
   delete modal.dataset.lab;
-  if (lessons.some((l) => "#" + l.id === location.hash))
-    history.replaceState(null, "", location.pathname + "#" + currentTab);
+  if (
+    lessons.some(
+      (l) => location.hash === "#" + l.id || location.hash === "#model/" + l.id,
+    )
+  ) {
+    const path =
+      currentTab === "Discover"
+        ? permalink(clips.find((l) => location.hash.endsWith(l.id)) || clips[0])
+        : "/";
+    history.replaceState(
+      null,
+      "",
+      path + (currentTab === "Discover" ? "" : "#" + currentTab),
+    );
+  }
+  render();
 };
-onhashchange = () => {
-  if (tabs.includes(location.hash.slice(1)) || !location.hash)
-    currentTab = location.hash.slice(1) || tabs[0];
-  route();
-};
-render();
+window.onpopstate = route;
 route();
 
 async function openLab(l) {
@@ -309,6 +399,15 @@ async function openLab(l) {
   };
   $(".panel").hidden = false;
   startSession(l, slider, views);
+  addChallenge(l, slider);
+  const watch = document.createElement("a");
+  watch.href = permalink(l);
+  watch.dataset.watch = l.id;
+  watch.className = "watchLink";
+  watch.innerHTML = icon("play") + "Watch video · 30s";
+  $(".panel").append(watch);
+  if (location.hash.startsWith("#model/")) $("#mode").click();
+
   let last = performance.now();
   function frame(now) {
     if (!modal.open || !canvas.isConnected) {

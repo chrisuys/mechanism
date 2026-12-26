@@ -3,17 +3,20 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>Mechanism — Engineering lessons</title
-  ><link rel="stylesheet" href="style.css" />
+  /><title>Mechanism — Engineering lessons</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css" />
   <header>
     <div>
-      <a href="#" id="logo">Mechanism</a>
+      <a href="/#Discover" id="logo">Mechanism</a>
       <nav></nav>
       <button id="search" aria-label="Search lessons"></button>
     </div>
   </header>
   <main>
-    <h1></h1>
+    <div id="feed" hidden></div>
+    <div id="catalog" hidden>
+    <h1></h1><div id="summary"></div>
     <input
       type="search"
       placeholder="Search lessons and categories"
@@ -22,10 +25,12 @@
     />
     <section></section>
     <div id="grid"></div>
-  </main>
+  </div></main>
+  <div id="toast" role="status" hidden></div>
   <dialog><div id="lesson"></div></dialog>
-  <script src="lessons.js"></script>
-  <script src="labs.js"></script>
-  <script src="sessions.js"></script>
-  <script src="app.js"></script>
+  <script src="/lessons.js"></script>
+  <script src="/labs.js"></script>
+  <script src="/sessions.js"></script>
+  <script src="/discover.js"></script>
+  <script src="/app.js"></script>
 </html>
