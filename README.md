@@ -11,14 +11,16 @@ The draw function receives a canvas context (420 × 190 logical pixels), a norma
 
 Bookmarks and completion are stored locally under mechanism. Lesson links use # followed by the stable id.
 
-## 3D open differential
+## Interactive 3D lessons
 
-Open /#differential. The browser loads the bundled Three.js renderer only for this lesson. The original 2D diagram is the WebGL fallback. Edit src/model.js and regenerate diff.js with the following commands from the project root. Commit both files. Vercel can still serve the project as static files.
+Open any lesson to lazy-load the shared Three.js renderer. The original diagrams remain available as WebGL fallbacks. To add another 3D lesson, register its labels, presets, readout function and three view descriptions under its lesson id in labs.js. Implement the matching model in src/machines.js with camera scale factors, a focus function and an update function. The update receives elapsed seconds, playback speed, normalized control value, explosion progress and view index. The differential uses its own signed steering input and geometry in src/model.js. After editing either source module, regenerate diff.js with the following commands from the project root. Commit both files. Vercel can still serve the project as static files.
 
 ```sh
 deps=$(mktemp -d)
 npm install --prefix "$deps" three@0.180.0 esbuild@0.25.10
 NODE_PATH="$deps/node_modules" "$deps/node_modules/.bin/esbuild" src/model.js --bundle --minify --format=esm --outfile=diff.js
 ```
+
+### Open differential
 
 The 12-tooth input pinion runs at four times the speed of the 48-tooth ring. Relative to the carrier the two 16-tooth side gears counterrotate, driving the 12-tooth spiders at 4/3 of that relative speed. Steering changes speed, preserving phase. This is a teaching model with simplified tooth profiles and an open carrier. The speed readouts describe ideal rolling conditions. The exploded view keeps parts rotating at their assembled ratios for comparison.

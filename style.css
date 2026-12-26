@@ -413,3 +413,26 @@ dialog.lab {
     padding: 13px 16px;
   }
 }
+.meters div:first-child b {
+  color: #0872c5;
+}
+.meters div:last-child b {
+  color: #d44211;
+}
+@media (max-width: 380px) {
+  .views button {
+    padding: 9px 9px;
+  }
+  .meters b {
+    font-size: 16px;
+  }
+  .views {
+    left: 10px;
+  }
+}
+[data-lab="field"] .meters div:first-child b {
+  color: #d44211;
+}
+[data-lab="field"] .meters div:last-child b {
+  color: #0872c5;
+}

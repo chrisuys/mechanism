@@ -90,7 +90,7 @@ function route() {
     toggle("Completed", l.id);
     modal.close();
   };
-  if (l.id === "differential" && !window.no3d) {
+  if ((labs[l.id] || l.id === "differential") && !window.no3d) {
     openLab(l);
     return;
   }
@@ -135,13 +135,15 @@ render();
 route();
 
 async function openLab(l) {
+  const spec = labs[l.id];
   modal.classList.add("lab");
+  modal.dataset.lab = l.id;
   const done = $("#done"),
     body = $("#lesson");
   body.innerHTML = `<div class="stage">
- <canvas aria-label="3D open differential. Drag to rotate and pinch to zoom."></canvas>
- <footer><strong>Car Differential</strong><button class=round aria-label="Close" onclick="modal.close()">${icon("close")}</button></footer>
- <div class=views>${["Assembly", "Inside", "Exploded"].map((t, i) => `<button aria-pressed="${!i}">${t}</button>`).join("")}</div>
+ <canvas aria-label="3D ${l.title}. Drag to rotate and pinch to zoom."></canvas>
+ <footer><strong>${l.title}</strong><button class=round aria-label="Close" onclick="modal.close()">${icon("close")}</button></footer>
+ <div class=views>${(spec?.views || ["Assembly", "Inside", "Exploded"]).map((t, i) => `<button aria-pressed="${!i}">${t}</button>`).join("")}</div>
  <small id=hint>Loading 3D assembly…</small>
  <div class=transport><button id=pause></button><button id=rate>1×</button><button id=reset aria-label="Reset view">↺</button></div></div>
  <div class=panel>
@@ -155,11 +157,24 @@ async function openLab(l) {
     hint = $("#hint"),
     pause = $("#pause"),
     rate = $("#rate");
+  if (spec) {
+    $(".meters").innerHTML = spec.labels
+      .map((t) => `<div>${t}<b></b></div>`)
+      .join("");
+    slider.min = 0;
+    slider.max = 100;
+    slider.value = spec.start;
+    slider.setAttribute("aria-label", spec.units);
+    $(".panel small").textContent = spec.foot;
+    document
+      .querySelectorAll(".steer button")
+      .forEach((b, i) => (b.textContent = spec.presets[i]));
+  }
   let sim;
   try {
     const { model } = await import("./diff.js");
     if (!canvas.isConnected || !modal.open) return;
-    sim = model(canvas);
+    sim = model(canvas, l.id);
   } catch (e) {
     console.warn(e);
     if (canvas.isConnected && modal.open) {
@@ -179,6 +194,14 @@ async function openLab(l) {
   const views = [...document.querySelectorAll(".views button")];
   function describe() {
     const v = +slider.value;
+    if (spec) {
+      const values = spec.meters(v);
+      document
+        .querySelectorAll(".meters b")
+        .forEach((b, i) => (b.textContent = values[i]));
+      $("#explain").textContent = spec.notes[view];
+      return;
+    }
     $("#left").textContent = 100 + v + " rpm";
     $("#right").textContent = 100 - v + " rpm";
     $("#explain").textContent =
@@ -206,16 +229,30 @@ async function openLab(l) {
   document.querySelectorAll(".steer button").forEach(
     (b, i) =>
       (b.onclick = () => {
-        slider.value = (i - 1) * 40;
+        slider.value = spec ? i * 50 : (i - 1) * 40;
         describe();
       }),
   );
   describe();
+  const press = l.id === "press";
+  let stroke = Math.acos(1 - slider.value / 50);
+  if (press) {
+    paused = true;
+    slider.oninput = () => {
+      paused = true;
+      playback();
+      describe();
+    };
+    document
+      .querySelectorAll(".steer button")
+      .forEach((b) => b.addEventListener("click", slider.oninput));
+  }
   function playback() {
-    pause.textContent = paused ? "Play" : "Pause";
+    pause.textContent = paused ? (press ? "Cycle" : "Play") : "Pause";
   }
   playback();
   pause.onclick = () => {
+    if (press) stroke = Math.acos(1 - slider.value / 50);
     paused = !paused;
     playback();
   };
@@ -228,6 +265,11 @@ async function openLab(l) {
     if (!modal.open || !canvas.isConnected) {
       sim.dispose();
       return;
+    }
+    if (press && !paused) {
+      stroke += Math.min(0.1, (now - last) / 1000) * (slow ? 0.4 : 1.6);
+      slider.value = 50 - 50 * Math.cos(stroke);
+      describe();
     }
     sim.draw(
       Math.min(0.1, (now - last) / 1000),
