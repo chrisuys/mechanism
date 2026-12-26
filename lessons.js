@@ -1,0 +1,197 @@
+const ink = "#232829",
+  orange = "#f45c25",
+  blue = "#2989cb",
+  tau = 2 * Math.PI;
+function box(c, x, y, w, h, color = ink) {
+  c.fillStyle = color;
+  c.fillRect(x, y, w, h);
+}
+function disk(c, x, y, r, color) {
+  c.fillStyle = color;
+  c.beginPath();
+  c.arc(x, y, r, 0, tau);
+  c.fill();
+}
+function gear(c, x, y, r, a, color, n = 12) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(a);
+  for (let i = 0; i < n; i++) {
+    box(c, r - 7, -4, 11, 8, color);
+    c.rotate(tau / n);
+  }
+  disk(c, 0, 0, r - 4, color);
+  disk(c, 0, 0, r * 0.65, "white");
+  disk(c, 0, 0, r * 0.32, ink);
+  disk(c, r * 0.8, 0, 3, "white");
+  c.restore();
+}
+const lessons = [
+  {
+    id: "differential",
+    cover: 0,
+    title: "Car Differential",
+    cat: "Mechanical",
+    minutes: 3,
+    text: "The outside wheel travels farther in a turn. Inside an open differential, small spider gears let one axle speed up as the other slows down. Their average speed stays equal to the carrier speed.",
+    tip: "Steer left or right. Watch the tread marks on each tire at a constant 100 rpm carrier speed.",
+    draw(c, v, t) {
+      box(c, 90, 87, 240, 16);
+      box(c, 201, 95, 18, 90);
+      gear(c, 210, 95, 47, t * 2, orange);
+      for (const side of [-1, 1]) {
+        const x = 210 + side * 130;
+        box(c, x - 29, 33, 58, 124);
+        for (let i = 0; i < 6; i++)
+          box(
+            c,
+            x - 24,
+            35 + ((i * 20 + t * 60 * (1 - side * (v - 0.5))) % 114),
+            48,
+            6,
+            "#ccc",
+          );
+      }
+      return (
+        "Left " +
+        Math.round(50 + 100 * v) +
+        " rpm  ·  Right " +
+        Math.round(150 - 100 * v) +
+        " rpm"
+      );
+    },
+  },
+  {
+    id: "pump",
+    cover: 1,
+    title: "Hydraulic Pump",
+    cat: "Hydraulics",
+    minutes: 3,
+    text: "An external gear pump traps oil between the teeth and the casing. Oil moves around the outer edges. Where the teeth mesh, they squeeze oil out toward the outlet.",
+    tip: "Change shaft speed. With 10 mL per revolution, doubling speed doubles ideal flow. Resistance to flow creates pressure.",
+    speed: (v) => v * 3,
+    draw(c, v, t) {
+      box(c, 20, 80, 380, 30, "#acd9ed");
+      for (let s of [-1, 1]) {
+        disk(c, 210, 95 + s * 40, 49, "#acd9ed");
+        gear(c, 210, 95 + s * 40, 40, -s * t + (s === 1 ? tau / 24 : 0), ink);
+        for (let i = 0; i < 14; i++) {
+          let x = (t * 45 + i * 31) % 434;
+          if (x < 145) disk(c, 20 + x, 95 + s * 6, 4, blue);
+          else if (x < 289) {
+            let a = ((x - 145) / 144) * Math.PI;
+            disk(
+              c,
+              210 - 46 * Math.cos(a),
+              95 + s * (40 + 46 * Math.sin(a)),
+              3,
+              blue,
+            );
+          } else disk(c, 255 + x - 289, 95 + s * 6, 4, blue);
+        }
+      }
+      return (
+        Math.round(v * 2000) + " rpm  ·  " + (v * 20).toFixed(1) + " L/min →"
+      );
+    },
+  },
+  {
+    id: "motor",
+    cover: 2,
+    title: "Electric Motor",
+    cat: "Electrical",
+    minutes: 2,
+    text: "Current through a coil in a magnetic field creates opposite forces on its two sides. Together they turn the shaft. A brushed DC motor switches the coil connections every half turn to keep torque pointing the same way.",
+    tip: "Adjust supply voltage around zero to reverse an ideal unloaded motor.",
+    start: 80,
+    speed: (v) => (v - 0.5) * 9,
+    draw(c, v, t) {
+      box(c, 60, 42, 65, 106, orange);
+      box(c, 295, 42, 65, 106, blue);
+      c.font = "bold 24px Arial";
+      c.fillStyle = "white";
+      c.fillText("N", 84, 104);
+      c.fillText("S", 319, 104);
+      c.save();
+      c.translate(210, 95);
+      c.rotate(t);
+      for (let i = -2; i <= 2; i++) box(c, -58, i * 9, 116, 7, "#c46a2b");
+      disk(c, 0, 0, 15, ink);
+      c.restore();
+      return (
+        ((v - 0.5) * 24).toFixed(1) +
+        " V · " +
+        (v === 0.5 ? "Stopped" : v > 0.5 ? "Clockwise" : "Counterclockwise")
+      );
+    },
+  },
+  {
+    id: "gears",
+    cover: 3,
+    title: "Gear Ratios",
+    cat: "Mechanical",
+    minutes: 2,
+    text: "Each tooth pushes one tooth on the next gear. A 24-tooth wheel turns once for every two turns of a 12-tooth driver. The output turns in reverse with twice the torque, ignoring losses.",
+    tip: "Slide to change input speed. Follow the white dots through one full rotation.",
+    speed: (v) => v * 5,
+    draw(c, v, t) {
+      gear(c, 130, 95, 40, t, ink);
+      gear(c, 250, 95, 80, -t / 2 + tau / 48, "#885cb3", 24);
+      return (
+        Math.round(v * 300) + " rpm in  ·  " + (v * 150).toFixed(1) + " rpm out"
+      );
+    },
+  },
+  {
+    id: "press",
+    cover: 4,
+    static: true,
+    title: "Hydraulic Press",
+    cat: "Hydraulics",
+    minutes: 2,
+    text: "Pressure spreads through confined fluid. With four times the piston area, the output produces four times the force. The tradeoff is travel. The larger piston moves just a quarter as far.",
+    tip: "Push the small piston down. Compare the distances both pistons move.",
+    draw(c, v, t) {
+      box(c, 70, 145, 284, 20, blue);
+      for (const [x, w, y] of [
+        [70, 60, 45 + 80 * v],
+        [234, 120, 65 - 20 * v],
+      ]) {
+        box(c, x, y, w, 155 - y, blue);
+        box(c, x, y - 10, w, 12);
+        box(c, x + w / 2 - 6, y - 38, 12, 30, orange);
+      }
+      return (
+        Math.round(80 * v) + " mm down  ·  " + Math.round(20 * v) + " mm up"
+      );
+    },
+  },
+  {
+    id: "field",
+    cover: 5,
+    static: true,
+    title: "Magnetic Fields",
+    cat: "Electrical",
+    minutes: 2,
+    text: "Outside a magnet, field lines point from north to south. A compass aligns with the local field. In the narrow gap between opposite poles, the field can be nearly uniform.",
+    tip: "Move the poles apart. The lines spread out as the field in the gap weakens.",
+    draw(c, v, t) {
+      let d = 35 + v * 100;
+      for (let i = -3; i <= 3; i++) {
+        c.strokeStyle = ink;
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(210 - d, 95 + 12 * i);
+        c.quadraticCurveTo(210, 95 + i * (12 + v * 30), 210 + d, 95 + 12 * i);
+        c.stroke();
+      }
+      box(c, 150 - d, 45, 60, 100, orange);
+      box(c, 210 + d, 45, 60, 100, blue);
+      c.fillStyle = "white";
+      c.font = "bold 24px Arial";
+      c.fillText("N", 171 - d, 104);
+      c.fillText("S", 232 + d, 104);
+      return "Gap " + Math.round(14 + 40 * v) + " mm  ·  North → South";
+    },
+  },
+];
