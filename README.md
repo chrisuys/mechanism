@@ -10,3 +10,15 @@ Copy a record in lessons.js and give it a unique stable id, title, category (cat
 The draw function receives a canvas context (420 × 190 logical pixels), a normalized slider value from 0 to 1 and an animation phase in radians. Return a plain text readout. Optional speed maps slider value to radians per second. Set start to an initial percentage. Drawings illustrate idealized relationships at slowed animation speeds.
 
 Bookmarks and completion are stored locally under mechanism. Lesson links use # followed by the stable id.
+
+## 3D open differential
+
+Open /#differential. The browser loads the bundled Three.js renderer only for this lesson. The original 2D diagram is the WebGL fallback. Edit src/model.js and regenerate diff.js with the following commands from the project root. Commit both files. Vercel can still serve the project as static files.
+
+```sh
+deps=$(mktemp -d)
+npm install --prefix "$deps" three@0.180.0 esbuild@0.25.10
+NODE_PATH="$deps/node_modules" "$deps/node_modules/.bin/esbuild" src/model.js --bundle --minify --format=esm --outfile=diff.js
+```
+
+The 12-tooth input pinion runs at four times the speed of the 48-tooth ring. Relative to the carrier the two 16-tooth side gears counterrotate, driving the 12-tooth spiders at 4/3 of that relative speed. Steering changes speed, preserving phase. This is a teaching model with simplified tooth profiles and an open carrier. The speed readouts describe ideal rolling conditions. The exploded view keeps parts rotating at their assembled ratios for comparison.

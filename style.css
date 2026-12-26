@@ -276,3 +276,140 @@ output {
     padding: 18px;
   }
 }
+dialog.lab {
+  width: min(840px, 98vw);
+  max-width: 98vw;
+  max-height: 96dvh;
+  padding: 0;
+}
+.stage {
+  height: clamp(340px, 53dvh, 580px);
+  position: relative;
+  background: radial-gradient(ellipse at center, #354456, #10151d 80%);
+  color: white;
+  overflow: hidden;
+}
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  background: transparent;
+  cursor: grab;
+}
+.stage footer,
+.views,
+.transport,
+#hint {
+  position: absolute;
+  display: flex;
+  align-items: center;
+}
+.stage footer {
+  top: 14px;
+  left: 20px;
+  right: 16px;
+  font-size: 22px;
+  letter-spacing: -0.8px;
+}
+.stage button {
+  background: #121820a6;
+  color: white;
+  border: 1px solid #ffffff38;
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: 24px;
+}
+.views {
+  top: 64px;
+  left: 18px;
+  gap: 6px;
+}
+.stage [aria-pressed="true"] {
+  background: white;
+  color: #161e27;
+}
+.transport {
+  bottom: 14px;
+  left: 16px;
+  gap: 6px;
+}
+#reset {
+  font-size: 20px;
+  padding: 6px 11px;
+}
+#hint {
+  bottom: 26px;
+  right: 18px;
+  font-size: 12px;
+  color: #c4cbd4;
+}
+.panel {
+  padding: 20px 26px;
+}
+.panel small {
+  font-size: 12px;
+  color: #656560;
+}
+.meters div {
+  color: #666;
+  font-size: 13px;
+}
+.meters div:nth-child(2) {
+  text-align: center;
+}
+.meters div:last-child {
+  text-align: right;
+}
+.meters b {
+  display: block;
+  font-size: 22px;
+  color: #202329;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+#left {
+  color: #0872c5;
+}
+#right {
+  color: #d44211;
+}
+.panel input[type="range"] {
+  margin: 10px 0 0;
+  height: 30px;
+}
+.steer button {
+  font-size: 13px;
+  padding: 6px 0;
+}
+.panel p {
+  font-size: 15px;
+  line-height: 1.4;
+}
+@media (max-width: 600px) {
+  .stage {
+    height: clamp(320px, 44dvh, 440px);
+  }
+  .panel {
+    padding: 16px;
+  }
+  .meters b {
+    font-size: 18px;
+  }
+  .panel small {
+    max-width: 125px;
+  }
+  #hint {
+    max-width: 114px;
+    bottom: 19px;
+    text-align: right;
+  }
+  .views button {
+    padding: 9px 12px;
+  }
+  .stage footer {
+    font-size: 20px;
+  }
+  .panel .primary {
+    padding: 13px 16px;
+  }
+}

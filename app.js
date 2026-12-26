@@ -74,6 +74,7 @@ function render() {
 }
 query.oninput = render;
 function route() {
+  modal.classList.remove("lab");
   const l = lessons.find((l) => "#" + l.id === location.hash);
   if (!l) {
     modal.close();
@@ -89,6 +90,10 @@ function route() {
     toggle("Completed", l.id);
     modal.close();
   };
+  if (l.id === "differential" && !window.no3d) {
+    openLab(l);
+    return;
+  }
   const ctx = $("canvas").getContext("2d"),
     range = $("input[type=range]"),
     out = $("output");
@@ -117,6 +122,7 @@ function route() {
   requestAnimationFrame(frame);
 }
 modal.onclose = () => {
+  modal.classList.remove("lab");
   if (lessons.some((l) => "#" + l.id === location.hash))
     history.replaceState(null, "", location.pathname + "#" + currentTab);
 };
@@ -127,3 +133,109 @@ onhashchange = () => {
 };
 render();
 route();
+
+async function openLab(l) {
+  modal.classList.add("lab");
+  const done = $("#done"),
+    body = $("#lesson");
+  body.innerHTML = `<div class="stage">
+ <canvas aria-label="3D open differential. Drag to rotate and pinch to zoom."></canvas>
+ <footer><strong>Car Differential</strong><button class=round aria-label="Close" onclick="modal.close()">${icon("close")}</button></footer>
+ <div class=views>${["Assembly", "Inside", "Exploded"].map((t, i) => `<button aria-pressed="${!i}">${t}</button>`).join("")}</div>
+ <small id=hint>Loading 3D assembly…</small>
+ <div class=transport><button id=pause></button><button id=rate>1×</button><button id=reset aria-label="Reset view">↺</button></div></div>
+ <div class=panel>
+ <footer class=meters><div>Left axle<b id=left></b></div><div>Carrier<b>100 rpm</b></div><div>Right axle<b id=right></b></div></footer>
+ <input aria-label="Steering" type=range min=-50 max=50 value=0>
+ <footer class=steer><button>← Left turn</button><button>Straight</button><button>Right turn →</button></footer>
+ <p id=explain></p><footer><small>Ideal open differential · Motion slowed</small></footer></div>`;
+  $(".panel footer:last-child").append(done);
+  const canvas = $("canvas"),
+    slider = $(".panel input"),
+    hint = $("#hint"),
+    pause = $("#pause"),
+    rate = $("#rate");
+  let sim;
+  try {
+    const { model } = await import("./diff.js");
+    if (!canvas.isConnected || !modal.open) return;
+    sim = model(canvas);
+  } catch (e) {
+    console.warn(e);
+    if (canvas.isConnected && modal.open) {
+      window.no3d = true;
+      route();
+      $("dialog h2").insertAdjacentHTML(
+        "afterend",
+        "<small>3D unavailable on this device. Showing the 2D model.</small>",
+      );
+    }
+    return;
+  }
+  hint.textContent = "Drag to orbit · Pinch or scroll to zoom";
+  let view = 0,
+    paused = matchMedia("(prefers-reduced-motion: reduce)").matches,
+    slow = false;
+  const views = [...document.querySelectorAll(".views button")];
+  function describe() {
+    const v = +slider.value;
+    $("#left").textContent = 100 + v + " rpm";
+    $("#right").textContent = 100 - v + " rpm";
+    $("#explain").textContent =
+      [
+        "The small input pinion turns the large ring gear. The orange carrier turns with it, carrying both gold spider gears.",
+        "The carrier frame is hidden. Watch the gold gears on the shaft. They orbit with the carrier and can spin on their own axis.",
+        "The blue and red axles end in silver side gears. In the assembled unit, each meshes with both gold spider gears.",
+      ][view] +
+      " " +
+      (v === 0
+        ? "Going straight, the spiders don’t spin on their shaft. Both axles turn together."
+        : `Turning ${v > 0 ? "right" : "left"}, the spiders spin, adding ${Math.abs(v)} rpm to the outside ${v > 0 ? "left" : "right"} axle and subtracting the same from the inside axle.`);
+  }
+  views.forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        view = i;
+        sim.focus(i);
+        views.forEach((x) => x.setAttribute("aria-pressed", x === b));
+        describe();
+      }),
+  );
+  $("#reset").onclick = () => sim.focus(view);
+  slider.oninput = describe;
+  document.querySelectorAll(".steer button").forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        slider.value = (i - 1) * 40;
+        describe();
+      }),
+  );
+  describe();
+  function playback() {
+    pause.textContent = paused ? "Play" : "Pause";
+  }
+  playback();
+  pause.onclick = () => {
+    paused = !paused;
+    playback();
+  };
+  rate.onclick = () => {
+    slow = !slow;
+    rate.textContent = slow ? "¼×" : "1×";
+  };
+  let last = performance.now();
+  function frame(now) {
+    if (!modal.open || !canvas.isConnected) {
+      sim.dispose();
+      return;
+    }
+    sim.draw(
+      Math.min(0.1, (now - last) / 1000),
+      paused ? 0 : slow ? 0.18 : 0.72,
+      slider.value / 100,
+    );
+    last = now;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
