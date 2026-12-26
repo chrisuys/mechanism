@@ -4,6 +4,9 @@ const paths = {
   Completed: "M21 12a9 9 0 1 1-9-9h3M9 11l3 3 9-10",
   Search: "M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0",
   All: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+  Robotics:
+    "M3 21h10m-8 0v-4h6v4M6 17l-2-9 4-4 8 5m-7 8L7 9l2-2 6 4m0-2 2-2 3 3-3 3-2-2zM18 12l3 3m-4 1v3h3m1-5h2v3",
+  Structures: "M2 14h20M5 20V5m14 15V5M2 10l3-4q7 13 14 0l3 4M9 11v3m6-3v3",
   Mechanical: "M3 18l9-9a6 6 0 0 1 7-7l-4 4 3 3 4-4a6 6 0 0 1-7 7l-9 9z",
   Hydraulics: "M12 2Q5 11 5 15a7 7 0 0 0 14 0Q19 11 12 2M9 15q0 2 2 3",
   Electrical: "M14 2L4 14h7l-1 8 10-12h-7z",
@@ -78,7 +81,7 @@ function render() {
   $("section").innerHTML = ["All", ...new Set(lessons.map((l) => l.cat))]
     .map(
       (c) =>
-        `<button class="${category === c ? "active" : ""}" onclick="category='${c}';render()">${icon(c) + c}</button>`,
+        `<button aria-pressed="${category === c}" class="${category === c ? "active" : ""}" onclick="category='${c}';render()">${icon(c) + c}</button>`,
     )
     .join("");
   let list =
@@ -284,7 +287,7 @@ async function openLab(l) {
   }
   const flat = !sim;
   if (flat) {
-    if (l.static && l.id !== "press") $(".transport").hidden = true;
+    if (l.static && !spec?.cycle) $(".transport").hidden = true;
     const replacement = document.createElement("canvas");
     replacement.width = 840;
     replacement.height = 380;
@@ -357,9 +360,9 @@ async function openLab(l) {
       }),
   );
   describe();
-  const press = l.id === "press";
+  const cycle = spec?.cycle;
   let stroke = Math.acos(1 - slider.value / 50);
-  if (press) {
+  if (cycle) {
     paused = true;
     slider.oninput = () => {
       paused = true;
@@ -371,11 +374,11 @@ async function openLab(l) {
       .forEach((b) => b.addEventListener("click", slider.oninput));
   }
   function playback() {
-    pause.textContent = paused ? (press ? "Cycle" : "Play") : "Pause";
+    pause.textContent = paused ? (cycle ? "Cycle" : "Play") : "Pause";
   }
   playback();
   pause.onclick = () => {
-    if (press) stroke = Math.acos(1 - slider.value / 50);
+    if (cycle) stroke = Math.acos(1 - slider.value / 50);
     paused = !paused;
     playback();
   };
@@ -414,7 +417,7 @@ async function openLab(l) {
       sim.dispose();
       return;
     }
-    if (press && !paused) {
+    if (cycle && !paused) {
       stroke += Math.min(0.1, (now - last) / 1000) * (slow ? 0.4 : 1.6);
       slider.value = 50 - 50 * Math.cos(stroke);
       describe();

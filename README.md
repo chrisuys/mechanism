@@ -52,3 +52,9 @@ The mechanism-stats storage entry records local play, watch, challenge, model, l
 The slider-crank uses a 122.5 mm rigid rod, a 20–40 mm adjustable crank radius and an inline cylinder. Each model unit represents 50 mm. The crank angle drives the demonstration, with wrist-pin height measured from the shaft as r cos(θ) + √(L² − r² sin²(θ)). One revolution includes a downstroke and an upstroke. The model demonstrates geometry without combustion or load.
 
 The open belt follows external tangents between pulleys with a 1:2 diameter ratio. Both rotate in the same direction. The blue stripes travel by arc length at the speed of the driver rim. The model assumes no slip and ignores belt thickness in the speed ratio.
+
+### Structures and Robotics
+
+Bridge Loads uses a simply supported span with one 12 kN point load. For position x as a fraction of the span from the left, the right reaction is 12x kN and the left is 12(1 − x) kN. The arrows show only the truck's contribution. The model ignores deck weight, dynamics and the distance between axles.
+
+Robot Arm uses two rigid 50 cm links. The elbow bend is measured from straight. The shoulder rises by half the bend and the wrist rotates to keep the gripper vertical. The wrist stays level with the shoulder at a reach of 100 cos(bend / 2) cm. For labs that sweep a position slider, set cycle to true in labs.js. Manual input pauses the sweep.

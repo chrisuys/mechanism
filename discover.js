@@ -1,4 +1,14 @@
 const episodes = {
+  bridge: [
+    "bridge-loads",
+    "Move a truck across a bridge and see how its weight shifts between the supports.",
+    "Can you balance the truck load at 6 kN per support?",
+  ],
+  arm: [
+    "robot-arm",
+    "Coordinate the shoulder and elbow of a robot arm to move its wrist in a straight line.",
+    "Can you bring the wrist exactly 50 cm from the shoulder?",
+  ],
   piston: [
     "piston-and-crank",
     "Trace a crankpin’s circle and see how an engine turns straight piston travel into shaft rotation.",
@@ -160,7 +170,9 @@ function initFeed() {
     $(".study").innerHTML =
       icon("lesson") +
       (step >= 5 ? "Review" : step ? "Resume" : "Start") +
-      " lesson <small>· 4 min</small>";
+      " lesson <small>· " +
+      lesson.minutes +
+      " min</small>";
   }
   function playback() {
     const stopped = v.paused || v.ended;
@@ -438,6 +450,11 @@ function openReading(l) {
 
 function addChallenge(lesson, slider) {
   const challenges = {
+    bridge: [50, "At the center, each support carries half the 12 kN load."],
+    arm: [
+      100,
+      "The two links form a triangle with a 50 cm base. The wrist is halfway back.",
+    ],
     piston: [
       100,
       "The pin circles 40 mm from the shaft center, giving an 80 mm stroke.",

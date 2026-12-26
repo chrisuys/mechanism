@@ -275,4 +275,77 @@ const lessons = [
       return "Output " + Math.round(v * 300) + " rpm";
     },
   },
+  {
+    id: "bridge",
+    cover: 8,
+    title: "Bridge Loads",
+    cat: "Structures",
+    minutes: 3,
+    text: "A truck pushes down on the deck. Each support pushes back up. The closer the truck gets to one end, the more of its weight that support carries.",
+    tip: "Move the truck. Compare the two upward arrows.",
+    draw(c, v) {
+      const x = 60 + 300 * v;
+      for (let left of [true, false]) {
+        const a = left ? 60 : 360,
+          h = 82 * (left ? 1 - v : v);
+        box(c, a - 18, 96, 36, 83, "#bcc7d2");
+        if (h > 0) {
+          box(c, a - 4, 99, 8, h, blue);
+          c.beginPath();
+          c.moveTo(a, 95);
+          c.lineTo(a - 10, 95 + Math.min(16, h));
+          c.lineTo(a + 10, 95 + Math.min(16, h));
+          c.fill();
+        }
+      }
+      box(c, 20, 83, 380, 13);
+      box(c, x - 33, 47, 43, 26, orange);
+      box(c, x + 11, 52, 20, 21, blue);
+      for (let a of [-20, 20]) disk(c, x + a, 75, 8, ink);
+      return (
+        "Left " +
+        (12 * (1 - v)).toFixed(1) +
+        " kN · Right " +
+        (12 * v).toFixed(1) +
+        " kN"
+      );
+    },
+  },
+  {
+    id: "arm",
+    cover: 9,
+    title: "Robot Arm",
+    cat: "Robotics",
+    minutes: 3,
+    text: "Two rigid links position the wrist. Lift the first and fold the second back down by the same slope to shorten the reach without changing the wrist height.",
+    tip: "Bend the elbow and follow the wrist.",
+    draw(c, v) {
+      const a = (v * Math.PI) / 3,
+        x = 90 + 120 * Math.cos(a),
+        y = 135 - 120 * Math.sin(a),
+        end = 2 * x - 90;
+      box(c, 60, 152, 60, 24);
+      box(c, 90, 132, end - 90, 5, blue);
+      for (let [xx, yy, m] of [
+        [90, 135, orange],
+        [end, 135, "#e6ac24"],
+      ]) {
+        c.lineWidth = 21;
+        c.strokeStyle = m;
+        c.beginPath();
+        c.moveTo(xx, yy);
+        c.lineTo(x, y);
+        c.stroke();
+      }
+      for (let [xx, yy] of [
+        [90, 135],
+        [x, y],
+        [end, 135],
+      ]) {
+        disk(c, xx, yy, 16, ink);
+        disk(c, xx, yy, 8, blue);
+      }
+      return "Reach " + (100 * Math.cos(a)).toFixed(1) + " cm";
+    },
+  },
 ];

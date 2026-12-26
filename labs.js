@@ -46,6 +46,7 @@ const labs = {
     foot: "Ideal spur gears · Motion slowed",
   },
   press: {
+    cycle: true,
     labels: ["Push down", "Area ratio", "Lift up"],
     units: "Input piston travel",
     start: 40,
@@ -108,5 +109,43 @@ const labs = {
       "The frame keeps the shafts parallel. In use the belt grips both rims. If the belt slips, the output falls below the speed predicted here.",
     ],
     foot: "Open belt · No slip · Motion slowed",
+  },
+  bridge: {
+    labels: ["Left support", "Truck position", "Right support"],
+    units: "Position across span",
+    start: 25,
+    cycle: true,
+    presets: ["Left end", "Center", "Right end"],
+    views: ["Bridge", "Forces", "Exploded"],
+    meters: (v) => [
+      (12 * (1 - v / 100)).toFixed(2) + " kN",
+      v + "%",
+      ((12 * v) / 100).toFixed(2) + " kN",
+    ],
+    notes: [
+      "The gold arrow represents the truck’s weight. The blue arrows show how much each support pushes upward. Move the truck or tap Cycle.",
+      "The right support carries the same fraction of the load as the distance traveled across the span. At 75%, it carries 9 of the 12 kilonewtons.",
+      "The deck transfers the load to the bearings on top of the piers. Arrows show the forces for the assembled bridge.",
+    ],
+    foot: "12 kN point load · Deck weight excluded",
+  },
+  arm: {
+    labels: ["Shoulder", "Elbow bend", "Reach"],
+    units: "Elbow bend",
+    start: 65,
+    cycle: true,
+    presets: ["Straight", "60° bend", "120° bend"],
+    views: ["Arm", "Reach", "Exploded"],
+    meters: (v) => [
+      (0.6 * v).toFixed(1) + "°",
+      (1.2 * v).toFixed(1) + "°",
+      (100 * Math.cos((v * Math.PI) / 300)).toFixed(1) + " cm",
+    ],
+    notes: [
+      "Tap Cycle or move the slider. Each link is 50 cm long. The first tilts up and the second tilts down, keeping the wrist level with the shoulder.",
+      "The dotted line measures from shoulder to wrist. When the elbow bends 120° from straight, the links and this line form an equilateral triangle.",
+      "Each circular joint turns about its own axis. The shoulder turns up by half the elbow bend. A third joint keeps the gripper pointing down.",
+    ],
+    foot: "Two 50 cm links · Reach to wrist center",
   },
 };

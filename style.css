@@ -93,8 +93,7 @@ h1 {
   margin: 44px 0 24px;
 }
 section {
-  overflow: auto;
-  scrollbar-width: none;
+  flex-wrap: wrap;
   padding: 2px 0 28px;
 }
 section button {
@@ -266,7 +265,11 @@ output {
     padding-bottom: 20px;
   }
   section button {
-    padding: 10px 14px;
+    padding: 10px 9px;
+    gap: 5px;
+    font-size: 13px;
+    justify-content: center;
+    flex: 1 0 auto;
   }
   #grid {
     grid-template-columns: 100%;

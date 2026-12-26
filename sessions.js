@@ -339,6 +339,82 @@ const sessions = {
       "The smaller pulley needs half as much belt per turn.",
     ),
   ],
+  bridge: [
+    question(
+      "A truck stops near the right end of a bridge. Which support carries more of its weight?",
+      ["The left", "The right", "Both carry half"],
+      1,
+      "The nearer support carries more. Together the two supports carry the truck’s full weight.",
+    ),
+    experiment(
+      "Move the truck to the center. Compare the two support forces.",
+      0,
+      50,
+      "Each support pushes up with 6 kilonewtons (kN). Together they balance the truck’s 12 kN weight. We’re ignoring the deck’s own weight.",
+      "Tap Center below the slider.",
+    ),
+    experiment(
+      "Put the truck’s load directly over the right support.",
+      1,
+      100,
+      "The right support now carries all 12 kN. The left carries none of the truck load. We treat the truck as one force at its center.",
+      "Choose Right end.",
+    ),
+    question(
+      "At 75% of the way across, how much of the 12 kN does the right support carry?",
+      ["3 kN", "6 kN", "9 kN"],
+      2,
+      "The right support carries 75% of 12 kN, or 9 kN. This balances the turning effect of the truck about the left support.",
+      "Multiply 12 by three quarters.",
+    ),
+    question(
+      "If the right support carries 8 kN of the same load, what does the left carry?",
+      ["4 kN", "8 kN", "12 kN"],
+      0,
+      "The upward forces must add to 12 kN. Subtract the right share to get the left.",
+      "The bridge is stationary. The supports together balance the weight.",
+    ),
+  ],
+  arm: [
+    question(
+      "Can a robot bring its wrist closer without shortening either link?",
+      [
+        "Only with a sliding joint",
+        "Yes, by bending its elbow",
+        "No, its reach is fixed",
+      ],
+      1,
+      "The links stay the same length. Changing their angles changes the distance from the shoulder to the wrist.",
+    ),
+    experiment(
+      "Straighten the arm. Check the reach of two 50 cm links.",
+      0,
+      0,
+      "End to end, the links give 100 cm of reach. The shoulder, elbow and wrist are in one line.",
+      "Tap Straight.",
+    ),
+    experiment(
+      "Try a 120° elbow bend. Compare the reach with the length of one link.",
+      1,
+      100,
+      "The wrist is now 50 cm from the shoulder. A 120° bend leaves a 60° inside angle, making a triangle with three equal sides.",
+      "Choose 120° bend.",
+    ),
+    question(
+      "The shoulder lifts 30°. How far must the elbow bend from straight to keep the wrist level?",
+      ["15°", "30°", "60°"],
+      2,
+      "The second link must slope 30° down. Turning from 30° up to 30° down takes a 60° bend.",
+      "The two links rise and fall by equal amounts. Double the shoulder angle.",
+    ),
+    question(
+      "Replace both links with 40 cm links. What is the maximum reach to the wrist?",
+      ["80 cm", "40 cm", "120 cm"],
+      0,
+      "At full extension the two lengths add. The gripper beyond the wrist is excluded.",
+      "Imagine the two links in a straight line.",
+    ),
+  ],
 };
 
 function startSession(lesson, slider, views) {

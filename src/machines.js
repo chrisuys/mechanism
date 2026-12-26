@@ -53,6 +53,7 @@ export function machine(
       0.07;
     mesh(a, new T.CylinderGeometry(0.053, 0.053, 0.01, 6), black).position.y =
       0.117;
+    return a;
   }
   // The pitch radius is proportional to tooth count. Angle zero points along +X.
   function spur(g, n, r, m, web) {
@@ -123,6 +124,150 @@ export function machine(
     }
   }
   let phase = 0;
+  if (id === "bridge") {
+    const deck = group(scene),
+      truck = group(scene),
+      piers = group(scene),
+      tires = [],
+      reactions = [];
+    box(deck, black, 0, 0.14, 0, 6.2, 0.18, 1.43);
+    for (let z of [-0.7, 0.7]) {
+      box(deck, steel, 0, 0.23, z, 6.2, 0.12, 0.07);
+      box(deck, paint, 0, 0, z, 6.2, 0.16, 0.12);
+      box(deck, paint, 0, -0.6, z, 5.08, 0.12, 0.12);
+      for (let i = 0; i < 8; i++) {
+        const x = -2.1 + 0.6 * i;
+        box(deck, blue, x, -0.3, z, 0.84, 0.082, 0.09, 0.01).rotation.z =
+          ((i % 2 ? 1 : -1) * pi) / 4;
+        stud(deck, x - 0.3, i % 2 ? 0 : -0.6, z + 0.045).scale.setScalar(0.44);
+      }
+      box(deck, gold, 0, 0.238, z * 0.78, 6.15, 0.012, 0.038, 0.002);
+    }
+    for (let s of [-1, 1]) {
+      const g = at(group(piers), s * 2.4);
+      box(g, steel, 0, -1.22, 0, 0.43, 0.85, 1.14);
+      box(g, black, 0, -0.78, 0, 0.64, 0.17, 1.64);
+      box(g, chrome, 0, -1.63, 0, 0.76, 0.21, 1.6);
+      for (let z of [-0.7, 0.7]) box(g, gold, 0, -0.68, z, 0.41, 0.06, 0.19);
+      const a = at(group(scene), s * 2.4, -0.13, 1);
+      at(mesh(a, new T.ConeGeometry(0.18, 0.32, 24), glow), 0, -0.16);
+      box(a, glow, 0, -0.89, 0, 0.104, 1.16, 0.104, 0.008);
+      reactions.push(a);
+    }
+    box(truck, black, 0, 0.53, 0, 1.58, 0.18, 0.73);
+    box(truck, orange, -0.25, 0.92, 0, 1.07, 0.63, 0.83);
+    for (let j = 0; j < 6; j++)
+      box(truck, gold, -0.68 + 0.17 * j, 0.91, 0, 0.045, 0.51, 0.846);
+    box(truck, red, 0.55, 0.83, 0, 0.49, 0.66, 0.8, 0.08);
+    box(truck, black, 0.59, 0.975, 0, 0.43, 0.25, 0.812);
+    box(truck, chrome, 0.81, 0.57, 0, 0.075, 0.135, 0.83);
+    for (let s of [-1, 1]) {
+      box(truck, gold, 0.805, 0.735, 0.28 * s, 0.036, 0.063, 0.144);
+      for (let x of [-0.51, 0.51]) {
+        const wheel = at(group(truck), x, 0.43, s * 0.375),
+          a = axis(wheel, 0, 0, 0);
+        band(a, black, 0.2, -0.095, 0.19, 0.035);
+        band(a, chrome, 0.128, -0.103, 0.206);
+        band(a, black, 0.073, -0.11, 0.22);
+        box(wheel, orange, 0, 0.091, 0, 0.033, 0.061, 0.215, 0.006);
+        tires.push(wheel);
+      }
+    }
+    const load = at(group(scene), 0, 1.28, 0);
+    at(
+      mesh(load, new T.ConeGeometry(0.18, 0.32, 24), gold),
+      0,
+      0.16,
+    ).rotation.z = pi;
+    box(load, gold, 0, 0.55, 0, 0.105, 0.52, 0.105);
+    return {
+      scale: [1, 0.98, 1.16],
+      focus(i) {
+        piers.visible = i !== 1;
+        return [
+          [0.34, 0.28, 1],
+          [0, 0, 1],
+          [0.54, 0.34, 1],
+        ][i];
+      },
+      update(dt, speed, v, e) {
+        truck.position.set((v - 0.5) * 4.8, 0.54 * e, 0);
+        load.position.x = truck.position.x;
+        load.position.y = 1.28 + 0.54 * e;
+        tires.forEach((w) => (w.rotation.z = -truck.position.x / 0.2));
+        reactions.forEach((a, i) => {
+          let share = i ? v : 1 - v;
+          a.visible = share > 0;
+          a.scale.y = share;
+        });
+        piers.position.y = -0.65 * e;
+      },
+    };
+  }
+  if (id === "arm") {
+    const base = at(group(scene), -2, -0.5),
+      upper = group(base),
+      fore = at(group(upper), 2.15),
+      wrist = at(group(fore), 2.15),
+      guide = group(base);
+    band(base, black, 0.84, -1.18, 0.16);
+    band(base, steel, 0.73, -1.02, 0.21);
+    bolts(base, 8, 0.62, -0.81, 0.054);
+    band(base, paint, 0.48, -0.81, 0.51);
+    band(base, chrome, 0.49, -0.73, 0.08);
+    box(base, black, 0, -0.29, -0.42, 0.78, 1, 0.31, 0.12);
+    function bearing(g, r, z) {
+      const a = axis(g, 0, 0, z);
+      band(a, black, r, -0.35, 0.7, 0.04);
+      band(a, chrome, r * 0.93, 0.35, 0.085);
+      band(a, paint, r * 0.71, 0.435, 0.037);
+      band(a, black, r * 0.48, 0.472, 0.04);
+      band(a, steel, r * 0.28, 0.512, 0.017);
+      bolts(a, 6, r * 0.798, 0.435, 0.036);
+      box(g, glow, 0, r * 0.46, z + 0.525, 0.047, r * 0.31, 0.03, 0.01);
+    }
+    for (const [g, z, m] of [
+      [upper, -0.12, orange],
+      [fore, 0.22, gold],
+    ]) {
+      box(g, m, 1.075, 0, z, 2.16, 0.51, 0.32, 0.11);
+      box(g, black, 1.075, 0, z + 0.158, 1.27, 0.243, 0.035, 0.016);
+      box(g, chrome, 1.075, 0, z + 0.181, 0.92, 0.074, 0.022, 0.009);
+      for (let x of [0.55, 1.6]) stud(g, x, 0, z + 0.17).scale.setScalar(0.46);
+      box(g, m, 1.075, -0.19, z, 1.8, 0.14, 0.345);
+    }
+    bearing(upper, 0.438, 0);
+    bearing(fore, 0.395, 0.09);
+    bearing(wrist, 0.306, 0.22);
+    box(wrist, black, 0, -0.33, 0.22, 0.21, 0.31, 0.21);
+    box(wrist, chrome, 0, -0.49, 0.22, 0.59, 0.105, 0.27);
+    for (let s of [-1, 1]) {
+      box(wrist, black, 0.255 * s, -0.65, 0.22, 0.098, 0.28, 0.21);
+      box(wrist, orange, 0.184 * s, -0.79, 0.22, 0.21, 0.096, 0.21);
+    }
+    for (let j = 0; j <= 20; j++)
+      box(guide, glow, 0.215 * j, 0, 0.87, 0.094, 0.033, 0.035, 0.006);
+    return {
+      scale: [0.98, 0.94, 1.11],
+      focus(i) {
+        guide.visible = i === 1;
+        return [
+          [0.32, 0.2, 1],
+          [0, 0, 1],
+          [0.72, 0.31, 1],
+        ][i];
+      },
+      update(dt, speed, v, e) {
+        const a = (pi * v) / 3;
+        upper.rotation.z = a;
+        fore.rotation.z = -2 * a;
+        wrist.rotation.z = a;
+        fore.position.z = 0.7 * e;
+        wrist.position.z = 0.7 * e;
+        guide.scale.x = Math.cos(a);
+      },
+    };
+  }
   if (id === "piston") {
     const block = group(scene),
       slider = group(scene),
