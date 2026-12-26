@@ -1,0 +1,428 @@
+// Each session starts with a low-stakes prediction, then two experiments
+// on the live model and two checks. Answers use zero-based indices.
+const question = (prompt, choices, answer, why, hint) => ({
+  prompt,
+  choices,
+  answer,
+  why,
+  hint,
+});
+const experiment = (prompt, view, target, why, hint) => ({
+  prompt,
+  view,
+  target,
+  why,
+  hint,
+});
+const sessions = {
+  differential: [
+    question(
+      "A car turns right without slipping. Which rear wheel travels farther?",
+      ["The right wheel", "The left wheel", "Both travel equally far"],
+      1,
+      "The left wheel follows a wider arc. To cover that extra distance in the same time, it must turn faster.",
+    ),
+    experiment(
+      "Select Right turn. Compare both axle speeds with the carrier in the middle.",
+      0,
+      40,
+      "The outside wheel gains 40 revolutions per minute (rpm). The inside wheel loses 40. The carrier stays at their average, 100 rpm.",
+      "Tap Right turn below the slider.",
+    ),
+    experiment(
+      "Reverse the turn. Make the right axle spin at 140 rpm.",
+      1,
+      -40,
+      "The gold spider gears spin on their shaft, letting one axle gain the speed the other loses. Straight ahead, they just ride around with the carrier.",
+      "Select Left turn. The right wheel is now on the outside.",
+    ),
+    question(
+      "What would happen on a tight turn if the two axles were locked together?",
+      [
+        "The outside tire would grow",
+        "Both tires would roll freely",
+        "At least one tire would scrub",
+      ],
+      2,
+      "Equal wheel speeds cannot cover two different distances without some slip, assuming equal tire sizes.",
+      "Think about the two different arcs the tires must follow.",
+    ),
+    question(
+      "The carrier turns at 100 rpm. If the left axle turns at 130 rpm, what speed must the right axle reach?",
+      ["70 rpm", "100 rpm", "130 rpm"],
+      0,
+      "The left side gained 30 rpm, so the right side loses 30. Their average is still 100 rpm.",
+      "The two axle speeds must add up to twice the carrier speed.",
+    ),
+  ],
+  pump: [
+    question(
+      "Oil enters this gear pump on the left. Which route takes it to the outlet?",
+      [
+        "Through the gear shafts",
+        "Between the meshing teeth",
+        "Around the outside of the gears",
+      ],
+      2,
+      "Oil fills pockets between teeth and the casing. The gears carry those pockets around the outside and squeeze them empty at the outlet.",
+    ),
+    experiment(
+      "Set the shaft to 1,000 rpm. Follow the cyan markers around the two gears.",
+      1,
+      50,
+      "Each turn moves 10 mL. In a minute, 1,000 turns move 10,000 mL, or 10 liters. The teeth meeting in the middle block the return path.",
+      "Use the 1,000 rpm preset. RPM means revolutions per minute.",
+    ),
+    experiment(
+      "Double the flow from 10 to 20 liters per minute.",
+      0,
+      100,
+      "At 2,000 rpm the gears carry twice as many pockets past the outlet each minute. The volume of each pocket stays the same.",
+      "Each revolution moves the same volume. Double the shaft speed.",
+    ),
+    question(
+      "A worn casing lets some oil leak back to the inlet. At the same speed, what happens to delivered flow?",
+      ["It falls", "It stays the same", "It rises"],
+      0,
+      "The gears still carry oil forward, but the recirculating part never reaches the load.",
+      "Count only the oil that actually leaves through the outlet.",
+    ),
+    question(
+      "A new pump moves 10 mL per turn. Ignoring leaks, what does it deliver at 500 rpm?",
+      ["2 L/min", "5 L/min", "50 L/min"],
+      1,
+      "500 turns × 10 mL gives 5,000 mL each minute. That is 5 L/min.",
+      "500 rpm is half the speed that delivered 10 L/min.",
+    ),
+  ],
+  motor: [
+    question(
+      "A small brushed DC fan uses permanent magnets. What happens if you swap its battery leads?",
+      [
+        "It spins faster in the same direction",
+        "It spins the other way",
+        "The magnets swap poles",
+      ],
+      1,
+      "Swapping the leads reverses current in the coil. The magnets stay fixed, so the turning force reverses.",
+    ),
+    experiment(
+      "Select +12 V. Watch the copper loop turn while the magnetic poles stay still.",
+      0,
+      100,
+      "Current flows in opposite directions on the two long sides of the loop. The magnetic field pushes them in opposite directions, creating a twist called torque.",
+      "Use the positive voltage preset on the right.",
+    ),
+    experiment(
+      "Reverse the supply at full voltage. Watch the current direction and the drive reading.",
+      1,
+      0,
+      "Reversing the supply reverses torque. During rotation, the split copper ring also swaps the coil connections every half turn so the twist keeps driving the shaft the same way.",
+      "Tap −12 V. In 3D, +15° lets you inspect the brush contacts step by step.",
+    ),
+    question(
+      "What switches the coil connections every half turn?",
+      [
+        "The permanent magnets",
+        "The shaft bearings",
+        "The split ring touching the brushes",
+      ],
+      2,
+      "The ring turns with the coil. Each copper half meets the opposite stationary brush every half turn. This switch is called commutation.",
+      "Find the rotating copper segments that touch the fixed black contacts.",
+    ),
+    question(
+      "Suppose current never reversed in the rotating loop. What would happen after the loop passed the halfway point?",
+      [
+        "Torque would oppose the rotation",
+        "The shaft would speed up forever",
+        "The field would disappear",
+      ],
+      0,
+      "The two coil sides trade places. Without a current reversal, the forces now twist the shaft back instead of sustaining rotation.",
+      "Follow one side of the wire to the opposite side of the shaft. Its force would still point the same way.",
+    ),
+  ],
+  gears: [
+    question(
+      "The small gold gear has 12 teeth. It drives a silver gear with 24. How far does the silver gear turn in one gold revolution?",
+      ["Half a turn", "One turn", "Two turns"],
+      0,
+      "One turn advances 12 teeth. That covers only half of the larger gear’s 24 teeth.",
+    ),
+    experiment(
+      "Set the input to 150 rpm. Follow the cyan dots on the gears if visible. Compare the speeds.",
+      0,
+      50,
+      "The output turns at 75 revolutions per minute (rpm). Its mark goes around once for every two trips of the input mark.",
+      "Select 150 rpm below the slider.",
+    ),
+    experiment(
+      "Make the large gear turn at 150 rpm. Watch the teeth where they meet.",
+      1,
+      100,
+      "At 300 rpm in, you get 150 rpm out. The gears rotate in opposite directions. The same tooth force acts at twice the radius, doubling torque in an ideal gearbox.",
+      "The larger wheel turns half as fast. Try twice the target speed on the input.",
+    ),
+    question(
+      "Why choose this reduction for a winch lifting a heavy load?",
+      [
+        "To double speed and torque",
+        "To get more torque at lower speed",
+        "To make both shafts turn the same way",
+      ],
+      1,
+      "The large gear provides more leverage. You get twice the ideal torque, but lift at half the speed for the same drum size.",
+      "A tooth pushes farther from the center of the larger gear. Think of a longer wrench.",
+    ),
+    question(
+      "Now drive the 24-tooth gear at 60 rpm. How fast does the 12-tooth gear turn?",
+      ["30 rpm", "60 rpm", "120 rpm"],
+      2,
+      "The large gear passes 24 teeth in one turn. The small gear has to turn twice to keep up.",
+      "This time the bigger gear is the input. Count how many groups of 12 fit into 24.",
+    ),
+  ],
+  press: [
+    question(
+      "The wide piston has four times the area of the narrow piston. Which moves farther when you push oil between them?",
+      ["The wide piston", "They move equally far", "The narrow piston"],
+      2,
+      "The volume of oil leaving one cylinder enters the other. A wider cylinder needs less height to hold that volume.",
+    ),
+    experiment(
+      "Choose Half stroke. Compare how far the small piston drops with how far the wide one rises.",
+      0,
+      50,
+      "40 mm down produces 10 mm up. The same volume moves through both cylinders because the oil barely compresses.",
+      "Tap Half stroke beneath the slider.",
+    ),
+    experiment(
+      "Lift the wide piston by 20 mm. Compare the two blue oil columns.",
+      1,
+      100,
+      "An 80 mm push produces a 20 mm lift. At equal pressure, the wider piston delivers four times the force over one quarter of the distance.",
+      "Multiply the desired lift by four. Try Full stroke.",
+    ),
+    question(
+      "If you push with 50 newtons, what force can the wide piston deliver ideally?",
+      ["200 N", "50 N", "12.5 N"],
+      0,
+      "Force equals pressure times area. At the same pressure, four times the area gives four times the force.",
+      "The larger piston trades travel for force. Multiply 50 N by the area ratio.",
+    ),
+    question(
+      "A different press has an area ratio of 1 to 3. How far must you push to lift a load 10 mm?",
+      ["10 mm", "30 mm", "3.3 mm"],
+      1,
+      "The large piston needs three times the volume per millimeter. A 30 mm push supplies enough for 10 mm of lift.",
+      "The smaller piston must move farther. Use the new area ratio of three.",
+    ),
+  ],
+  field: [
+    question(
+      "A compass sits halfway between these poles. Which way does its north-seeking tip point?",
+      [
+        "Toward the blue south pole",
+        "Toward the red north pole",
+        "Straight up",
+      ],
+      0,
+      "Outside a magnet, the field points from north toward south. A compass aligns with the field at its position.",
+    ),
+    experiment(
+      "Choose Near. Look at the spacing of the paths in the middle of the gap.",
+      1,
+      0,
+      "At 14 mm the paths bunch together. Closely spaced lines represent a stronger field. The arrows show direction, not particles flowing.",
+      "Select Near to bring the poles together.",
+    ),
+    experiment(
+      "Increase the gap to 54 mm. Look for the paths spreading in depth.",
+      2,
+      100,
+      "At 54 mm the field spreads through more space. The field midway between the poles weakens, even though its direction stays the same.",
+      "Select Far. Compare the spacing in the middle with the narrow gap.",
+    ),
+    question(
+      "What does a field line tell you at a particular point?",
+      [
+        "The path of a moving particle",
+        "The local direction a compass would follow",
+        "The speed of the magnet",
+      ],
+      1,
+      "The north-seeking tip lines up with the local direction along the curve. The line is a drawing of the field.",
+      "Imagine placing a tiny compass on a curved part of the line.",
+    ),
+    question(
+      "The poles swap places without changing the gap. What happens to a compass at the center?",
+      [
+        "It keeps its direction",
+        "It turns a quarter turn",
+        "It turns half a turn",
+      ],
+      2,
+      "Swapping north and south reverses the local field. The compass turns 180 degrees to follow it.",
+      "The north-seeking end still points toward the south pole, which is now on the opposite side.",
+    ),
+  ],
+};
+
+function startSession(lesson, slider, views) {
+  const steps = sessions[lesson.id];
+  const storageKey = "session-v1-" + lesson.id;
+  let index = Number(localStorage.getItem(storageKey)) || 0;
+  const panel = $(".panel"),
+    guide = $("#guide"),
+    controls = $("#controls"),
+    actions = $("#actions");
+  const mode = $("#mode"),
+    progress = $("#progress"),
+    feedback = $("#feedback");
+  let free = false,
+    ready = false,
+    snapshot;
+  const names = ["Predict", "Observe", "Experiment", "Explain", "Apply"];
+  const previous = () => {
+    index--;
+    show();
+  };
+  const next = () => {
+    index++;
+    show();
+  };
+  function button(label, handler, primary = false) {
+    const b = document.createElement("button");
+    b.textContent = label;
+    if (primary) b.className = "primary";
+    b.onclick = handler;
+    return b;
+  }
+  function navigation() {
+    actions.replaceChildren();
+    if (index > 0) actions.append(button("← Back", previous));
+    if (ready)
+      actions.append(
+        button(index === 4 ? "Finish lesson" : "Continue →", next, true),
+      );
+  }
+  function respond(text, success) {
+    feedback.textContent = text;
+    feedback.className = success ? "good" : "retry";
+    navigation();
+    if (success || steps[index].choices) {
+      requestAnimationFrame(() => {
+        if (feedback.isConnected)
+          (success ? actions : feedback).scrollIntoView({ block: "nearest" });
+      });
+    }
+  }
+  function check() {
+    const item = steps[index];
+    if (free || item?.target === undefined || ready) return;
+    if (+slider.value === item.target) {
+      ready = true;
+      respond(item.why, true);
+    } else respond(item.hint, false);
+  }
+  slider.addEventListener("change", check);
+  document
+    .querySelectorAll(".steer button")
+    .forEach((b) => b.addEventListener("click", check));
+  function show(restore = false) {
+    const item = steps[index],
+      finished = !item,
+      trial = item?.target !== undefined;
+    panel.dataset.mode = free ? "free" : trial ? "trial" : "quiz";
+    controls.hidden = !(free || trial);
+    $("#explain").hidden = !free;
+    $("#footnote").hidden = !free;
+    mode.textContent = free ? "Return to lesson" : "Explore model";
+    for (const el of [progress, guide, feedback, actions]) el.hidden = free;
+    if (free) return;
+    if (restore) {
+      $("#stepName").textContent = snapshot.title;
+      views[snapshot.view]?.click();
+      slider.value = snapshot.value;
+      slider.oninput();
+      return;
+    }
+    ready = false;
+    localStorage.setItem(storageKey, index);
+    progress.innerHTML = steps
+      .map((_, i) => `<i class="${i <= index ? "filled" : ""}"></i>`)
+      .join("");
+    $("#stepName").textContent = finished
+      ? "Lesson complete"
+      : `${index + 1} of 5 · ${names[index]}`;
+    feedback.textContent = "";
+    feedback.className = "";
+    guide.replaceChildren();
+    actions.replaceChildren();
+    const title = document.createElement("h3");
+    guide.append(title);
+    if (finished) {
+      if (!state.Completed.includes(lesson.id)) toggle("Completed", lesson.id);
+      title.textContent = "What to remember";
+      const recap = document.createElement("p");
+      recap.textContent = steps[0].why + " " + steps[2].why;
+      guide.append(recap);
+      actions.append(
+        button("Try again", () => {
+          index = 0;
+          show();
+        }),
+        button("Done", () => modal.close(), true),
+      );
+    } else {
+      title.textContent = item.prompt;
+      if (trial) {
+        views[item.view]?.click();
+        const baseline =
+          index === 1 ? (labs[lesson.id]?.start ?? 0) : steps[1].target;
+        slider.value = baseline;
+        slider.oninput();
+      } else {
+        const list = document.createElement("div");
+        list.className = "answers";
+        guide.append(list);
+        item.choices.forEach((choice, i) => {
+          const b = button(choice, () => {
+            if (ready) return;
+            const correct = i === item.answer;
+            b.classList.add(correct ? "right" : "wrong");
+            if (!correct && index !== 0) {
+              respond(item.hint + " Try again.", false);
+              return;
+            }
+            ready = true;
+            list.children[item.answer].classList.add("right");
+            for (const option of list.children) option.disabled = true;
+            respond(
+              (correct ? "Correct. " : "Here’s what happens. ") + item.why,
+              true,
+            );
+          });
+          list.append(b);
+        });
+      }
+      navigation();
+    }
+    modal.scrollTop = 0;
+    panel.scrollTop = 0;
+  }
+  mode.onclick = () => {
+    if (!free) {
+      snapshot = {
+        title: $("#stepName").textContent,
+        value: slider.value,
+        view: views.findIndex((b) => b.getAttribute("aria-pressed") === "true"),
+      };
+      $("#stepName").textContent = "Free exploration";
+    }
+    free = !free;
+    show(!free);
+  };
+  show();
+}

@@ -67,7 +67,8 @@ function render() {
       )
       .map((l) => {
         const saved = state.Saved.includes(l.id);
-        return `<article><a href="#${l.id}"><img src="${l.cover}.webp" alt=""><div class=meta><span>${icon(l.cat) + l.cat}</span> · ${icon("time")} ${l.minutes} min ${state.Completed.includes(l.id) ? icon("Completed") : ""}</div><h2>${l.title + icon("arrow")}</h2></a><button aria-label="Save ${l.title}" aria-pressed="${saved}" class="round ${saved ? "saved" : ""}" onclick="toggle('Saved','${l.id}')">${icon("Saved")}</button></article>`;
+        const step = Number(localStorage.getItem("session-v1-" + l.id));
+        return `<article><a href="#${l.id}"><img src="${l.cover}.webp" alt=""><div class=meta><span>${icon(l.cat) + l.cat}</span> · ${icon("time")} ${l.minutes} min ${step > 0 && step < 5 ? "· Resume" : ""} ${state.Completed.includes(l.id) ? icon("Completed") : ""}</div><h2>${l.title + icon("arrow")}</h2></a><button aria-label="Save ${l.title}" aria-pressed="${saved}" class="round ${saved ? "saved" : ""}" onclick="toggle('Saved','${l.id}')">${icon("Saved")}</button></article>`;
       })
       .join("") ||
     "<p>No lessons here yet. Try another filter or explore all lessons.</p>";
@@ -75,12 +76,18 @@ function render() {
 query.oninput = render;
 function route() {
   modal.classList.remove("lab");
+  delete modal.dataset.lab;
   const l = lessons.find((l) => "#" + l.id === location.hash);
   if (!l) {
     modal.close();
     category = "All";
     query.value = "";
     render();
+    return;
+  }
+  if (sessions[l.id]) {
+    openLab(l);
+    modal.scrollTop = 0;
     return;
   }
   $("#lesson").innerHTML =
@@ -90,10 +97,6 @@ function route() {
     toggle("Completed", l.id);
     modal.close();
   };
-  if ((labs[l.id] || l.id === "differential") && !window.no3d) {
-    openLab(l);
-    return;
-  }
   const ctx = $("canvas").getContext("2d"),
     range = $("input[type=range]"),
     out = $("output");
@@ -122,7 +125,9 @@ function route() {
   requestAnimationFrame(frame);
 }
 modal.onclose = () => {
+  render();
   modal.classList.remove("lab");
+  delete modal.dataset.lab;
   if (lessons.some((l) => "#" + l.id === location.hash))
     history.replaceState(null, "", location.pathname + "#" + currentTab);
 };
@@ -138,22 +143,26 @@ async function openLab(l) {
   const spec = labs[l.id];
   modal.classList.add("lab");
   modal.dataset.lab = l.id;
-  const done = $("#done"),
-    body = $("#lesson");
+  modal.setAttribute("aria-label", l.title);
+  const body = $("#lesson");
   body.innerHTML = `<div class="stage">
  <canvas aria-label="3D ${l.title}. Drag to rotate and pinch to zoom."></canvas>
  <footer><strong>${l.title}</strong><button class=round aria-label="Close" onclick="modal.close()">${icon("close")}</button></footer>
  <div class=views>${(spec?.views || ["Assembly", "Inside", "Exploded"]).map((t, i) => `<button aria-pressed="${!i}">${t}</button>`).join("")}</div>
  <small id=hint>Loading 3D assembly…</small>
  <div class=transport><button id=pause></button><button id=rate>1×</button><button id=reset aria-label="Reset view">↺</button></div></div>
- <div class=panel>
- <footer class=meters><div>Left axle<b id=left></b></div><div>Carrier<b>100 rpm</b></div><div>Right axle<b id=right></b></div></footer>
+ <div class=panel hidden>
+ <footer class="session-head"><strong id="stepName">Guided lesson</strong><button id=mode>Explore model</button></footer>
+ <div id=progress></div>
+ <div id=guide aria-live="polite"></div>
+ <div id=controls><footer class=meters><div>Left axle<b id=left></b></div><div>Carrier<b>100 rpm</b></div><div>Right axle<b id=right></b></div></footer>
  <input aria-label="Steering" type=range min=-50 max=50 value=0>
- <footer class=steer><button>← Left turn</button><button>Straight</button><button>Right turn →</button></footer>
- <p id=explain></p><footer><small>Ideal open differential · Motion slowed</small></footer></div>`;
-  $(".panel footer:last-child").append(done);
-  const canvas = $("canvas"),
-    slider = $(".panel input"),
+ <footer class=steer><button>← Left turn</button><button>Straight</button><button>Right turn →</button></footer></div>
+ <p id=explain></p><small id=footnote>Ideal open differential · Motion slowed</small>
+ <div role=status id=feedback></div><footer id=actions></footer></div>`;
+
+  let canvas = $("canvas");
+  const slider = $(".panel input"),
     hint = $("#hint"),
     pause = $("#pause"),
     rate = $("#rate");
@@ -170,24 +179,48 @@ async function openLab(l) {
       .querySelectorAll(".steer button")
       .forEach((b, i) => (b.textContent = spec.presets[i]));
   }
+  modal.showModal();
   let sim;
-  try {
-    const { model } = await import("./diff.js");
-    if (!canvas.isConnected || !modal.open) return;
-    sim = model(canvas, l.id);
-  } catch (e) {
-    console.warn(e);
-    if (canvas.isConnected && modal.open) {
+  if (!window.no3d) {
+    try {
+      const { model } = await import("./diff.js");
+      if (!canvas.isConnected || !modal.open) return;
+      sim = model(canvas, l.id);
+    } catch (e) {
+      if (!canvas.isConnected || !modal.open) return;
+      console.warn("Using 2D diagram", e);
       window.no3d = true;
-      route();
-      $("dialog h2").insertAdjacentHTML(
-        "afterend",
-        "<small>3D unavailable on this device. Showing the 2D model.</small>",
-      );
     }
-    return;
   }
-  hint.textContent = "Drag to orbit · Pinch or scroll to zoom";
+  const flat = !sim;
+  if (flat) {
+    if (l.static && l.id !== "press") $(".transport").hidden = true;
+    const replacement = document.createElement("canvas");
+    replacement.width = 840;
+    replacement.height = 380;
+    replacement.setAttribute("aria-label", l.title + " diagram");
+    canvas.replaceWith(replacement);
+    canvas = replacement;
+    $(".stage").classList.add("flat");
+    $(".views").hidden = true;
+    $("#reset").hidden = true;
+    let phase = 0;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(2, 2);
+    sim = {
+      focus() {},
+      dispose() {},
+      draw(dt, speed, bias) {
+        const v = l.id === "differential" ? bias + 0.5 : bias;
+        phase += dt * speed * (l.speed ? l.speed(v) : 1);
+        ctx.clearRect(0, 0, 420, 190);
+        l.draw(ctx, v, phase);
+      },
+    };
+  }
+  hint.textContent = flat
+    ? "2D diagram"
+    : "Drag to orbit · Pinch or scroll to zoom";
   let view = 0,
     paused = matchMedia("(prefers-reduced-motion: reduce)").matches,
     slow = false;
@@ -256,7 +289,7 @@ async function openLab(l) {
     paused = !paused;
     playback();
   };
-  if (l.id === "motor") {
+  if (l.id === "motor" && !flat) {
     const step = document.createElement("button");
     step.textContent = "+15°";
     step.setAttribute(
@@ -274,6 +307,8 @@ async function openLab(l) {
     slow = !slow;
     rate.textContent = slow ? "¼×" : "1×";
   };
+  $(".panel").hidden = false;
+  startSession(l, slider, views);
   let last = performance.now();
   function frame(now) {
     if (!modal.open || !canvas.isConnected) {

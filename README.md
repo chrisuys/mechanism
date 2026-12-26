@@ -30,3 +30,9 @@ The 12-tooth input pinion runs at four times the speed of the 48-tooth ring. Rel
 The motor uses one turn, two opposed permanent magnets and a two-part commutator. The shaft runs along local Y inside a stationary frame. The brush positions stay fixed. Each brush switches segments when the loop passes through its zero-torque position. The arrows represent conventional current, with a short interruption at the insulating gaps. Step through a full revolution with 24 presses of +15°.
 
 The displayed speed is an idealized fraction of no-load speed at 12 V. Playback assumes momentum carries the rotor through the gaps. It does not model starting at dead center, acceleration, load, inductance or brush arcing.
+
+### Guided sessions
+
+Add an entry in sessions.js under the same id as the lesson. Each session contains five steps. Start with a prediction, use two experiments with reachable slider targets, then ask two questions with hints. The second experiment starts at the previous target. Experiment views and answer keys are zero-based. Check the targets against the actual preset values in app.js. Keep the wording usable with the 2D fallback.
+
+The first answer is exploratory. The two experiments require interaction, and both final questions require correct answers. Finishing saves completion locally. The browser remembers the current step under session-v1-<id>. Free exploration leaves completion unchanged. Time labels estimate self-paced reading and hands-on time without imposing a countdown.
