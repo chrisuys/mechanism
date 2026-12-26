@@ -230,97 +230,150 @@ export function machine(
     };
   }
   if (id === "motor") {
-    const rotor = group(scene),
-      stator = group(scene),
-      brushes = group(scene);
-    for (const a of [rotor, stator, brushes]) a.rotation.z = -pi / 2;
-    band(rotor, chrome, 0.19, -3.38, 6.76);
-    band(rotor, black, 0.78, -1.3, 2.6);
-    for (let i = 0; i < 13; i++)
-      band(rotor, steel, 0.805, -1.25 + i * 0.193, 0.167);
-    repeat(rotor, 10, 0.83, 0, (p, i) => {
-      box(p, black, 0, 0, 0, 0.26, 2.54, 0.15);
-      for (let j = -1; j <= 1; j++) {
-        let x = j * 0.065;
-        pipe(
-          p,
-          copper,
-          [
-            [x, -1.39, 0.006],
-            [x, -1.29, 0.115],
-            [x, 0, 0.125],
-            [x, 1.29, 0.115],
-            [x, 1.43, 0],
-            [x, 1.46, -0.29],
-            [x, 1.41, -0.5],
-          ],
-          0.032,
-        );
-      }
-      box(p, copper, 0, -1.42, -0.225, 0.19, 0.11, 0.51);
-      box(p, i === 0 ? orange : steel, 0, 0, 0.186, 0.15, 2.42, 0.046, 0.012);
-    });
-    for (let s of [-1, 1]) {
-      const p = group(stator);
-      if (s < 0) p.rotation.y = pi;
-      // Stationary magnetic poles above and below the rotor.
-      const pole = group(p);
-      pole.rotation.y = pi / 2;
-      const arc = (radius, m, start, length) => {
-        let geo = new T.CylinderGeometry(
-          radius,
-          radius,
-          3.2,
-          40,
-          1,
-          true,
-          start,
-          length,
-        );
-        m.side = T.DoubleSide;
-        mesh(pole, geo, m);
-      };
-      arc(1.29, s > 0 ? red : blue, -0.81, 1.62);
-      arc(1.39, green, -0.85, 1.7);
-      for (let a of [-0.81, 0.81]) {
-        const rail = group(pole);
-        rail.rotation.y = a;
-        box(rail, s > 0 ? red : blue, 0, 0, 1.331, 0.08, 3.2, 0.125);
-      }
-      for (let j = 0; j < 7; j++) {
-        const rib = group(pole);
-        rib.rotation.y = (j - 3) * 0.26;
-        box(rib, green, 0, 0, 1.46, 0.066, 3.24, 0.18);
-      }
-    }
-    band(rotor, black, 0.49, -2.48, 0.8);
-    repeat(rotor, 12, 0.49, -2.1, (p) =>
-      box(p, copper, 0, 0, 0, 0.232, 0.67, 0.08, 0.018),
+    // Local Y is the shaft. Rotate its stationary parent, then spin only the rotor.
+    const frame = group(scene),
+      rotor = group(frame),
+      brushes = group(frame);
+    frame.rotation.z = -pi / 2;
+    const poles = [],
+      arrows = [],
+      contacts = [];
+    band(rotor, chrome, 0.158, -3.14, 6.54);
+    band(rotor, black, 0.52, -1.18, 2.36);
+    for (let j = 0; j < 21; j++)
+      band(rotor, steel, 0.62, -1.15 + j * 0.11, 0.098, 0.008);
+    for (let y of [-1.25, 1.16]) band(rotor, black, 0.68, y, 0.09);
+    band(rotor, black, 0.43, -2.58, 0.84);
+    band(rotor, steel, 0.29, 1.79, 0.48);
+    box(rotor, black, 0, 2.92, 0.157, 0.078, 0.65, 0.038);
+    // A single turn goes around the shaft at the far end. The two open
+    // ends terminate on insulated, diametrically opposite copper segments.
+    pipe(
+      rotor,
+      copper,
+      [
+        [0.47, -1.84, 0],
+        [0.81, -1.53, 0],
+        [0.89, -1.24, 0],
+        [0.89, 1.21, 0],
+        [0.79, 1.44, 0.08],
+        [0.43, 1.53, 0.27],
+        [0, 1.53, 0.36],
+        [-0.43, 1.53, 0.27],
+        [-0.79, 1.44, 0.08],
+        [-0.89, 1.21, 0],
+        [-0.89, -1.24, 0],
+        [-0.81, -1.53, 0],
+        [-0.47, -1.84, 0],
+      ],
+      0.089,
     );
-    for (let s of [-1, 1]) {
-      box(brushes, black, s * 0.784, -2.1, 0, 0.5, 0.44, 0.44);
-      box(brushes, gold, s * 1.08, -2.1, 0, 0.112, 0.49, 0.48);
-      band(rotor, black, 0.34, 2.32 * s, 0.16);
+    function sector(g, m, inner, outer, start, end, halfAngle) {
+      const profile = [
+        [inner, start],
+        [outer, start],
+        [outer, end],
+        [inner, end],
+        [inner, start],
+      ].map(([x, y]) => new T.Vector2(x, y));
+      const part = mesh(
+        g,
+        new T.LatheGeometry(profile, 48, pi / 2 - halfAngle, 2 * halfAngle),
+        m,
+      );
+      // Close radial end faces of the arc.
+      for (let s of [-1, 1]) {
+        const edge = group(g);
+        edge.rotation.y = s * halfAngle;
+        box(
+          edge,
+          m,
+          (inner + outer) / 2,
+          (start + end) / 2,
+          0,
+          outer - inner,
+          end - start,
+          0.013,
+          0.003,
+        );
+      }
+      return part;
     }
-    band(rotor, steel, 0.42, 1.65, 0.42);
-    band(rotor, green, 0.46, 1.82, 0.1);
-    box(rotor, black, 0, 2.94, 0.19, 0.09, 0.68, 0.05);
+    for (let s of [-1, 1]) {
+      const shoe = group(frame),
+        segment = group(rotor);
+      poles.push(shoe);
+      if (s < 0) shoe.rotation.y = segment.rotation.y = pi;
+      sector(segment, copper, 0.431, 0.51, -2.53, -1.78, pi / 2 - 0.07);
+      box(segment, black, 0.687, 0, 0, 0.13, 2.43, 0.29);
+      const pole = s < 0 ? red : blue;
+      sector(shoe, pole, 1.105, 1.365, -1.28, 1.28, 0.78);
+      sector(shoe, green, 1.365, 1.45, -1.42, 1.42, 0.91);
+      for (let j = -3; j <= 3; j++) {
+        const rib = group(shoe);
+        rib.rotation.y = j * 0.25;
+        box(rib, green, 1.52, 0, 0, 0.16, 2.88, 0.071, 0.022);
+      }
+      // Thin contact tips fit inside the insulating gap at commutation.
+      box(brushes, black, s * 0.63, -2.16, 0, 0.24, 0.38, 0.054, 0.005);
+      box(brushes, black, s * 0.875, -2.16, 0, 0.28, 0.45, 0.29);
+      box(brushes, gold, s * 1.065, -2.16, 0, 0.11, 0.53, 0.38);
+      pipe(
+        brushes,
+        black,
+        [
+          [s * 1.1, -2.16, 0],
+          [s * 1.27, -2.21, 0],
+          [s * 1.32, -2.63, 0],
+          [s * 1.32, -2.93, 0],
+        ],
+        0.064,
+      );
+      const lead = at(bead(brushes, red, 0.128), s * 1.32, -2.93, 0);
+      contacts.push({ s, lead });
+      const arrow = at(
+        mesh(rotor, new T.ConeGeometry(0.165, 0.36, 24), glow),
+        s * 0.89,
+        0,
+        0,
+      );
+      arrows.push({ s, arrow });
+    }
+    phase = -Math.PI / 4;
+    let currentView = 0;
     return {
-      scale: [0.94, 0.74, 1.25],
+      scale: [0.94, 0.84, 1.32],
+      step() {
+        const increment = pi / 12;
+        phase = (Math.floor(phase / increment + 1e-6) + 1) * increment;
+      },
       focus(i) {
-        stator.visible = i !== 1;
+        currentView = i;
+        poles.forEach((p) => (p.visible = i !== 1));
         return [
-          [0.46, 0.31, 1],
-          [0.17, 0.13, 1],
-          [0.36, 0.52, 1],
+          [0.39, 0.31, 1],
+          [-0.53, 0.31, 1],
+          [0.45, 0.33, 1],
         ][i];
       },
       update(dt, speed, v, e) {
-        phase += dt * speed * (v - 0.5) * 7;
+        const supply = 2 * v - 1;
+        phase += dt * speed * supply * 3.5;
         rotor.rotation.y = phase;
-        rotor.position.x = e * 1.03;
-        stator.position.z = -1.94 * e;
-        brushes.position.x = -e * 0.97;
+        const alignment = Math.cos(phase);
+        const direction =
+          Math.abs(alignment) < Math.sin(0.07)
+            ? 0
+            : Math.sign(supply * alignment);
+        for (const { arrow, s } of arrows) {
+          arrow.visible = !!direction && currentView !== 2;
+          arrow.rotation.x = s * direction > 0 ? 0 : pi;
+        }
+        for (const { s, lead } of contacts)
+          lead.material = !supply ? black : s * supply > 0 ? red : blue;
+        poles.forEach((p, i) => (p.position.x = (2 * i - 1) * e * 1.04));
+        brushes.position.y = -e * 0.81;
+        rotor.position.y = e * 0.7;
       },
     };
   }

@@ -102,22 +102,37 @@ const lessons = [
     cat: "Electrical",
     minutes: 2,
     text: "Current through a coil in a magnetic field creates opposite forces on its two sides. Together they turn the shaft. A brushed DC motor switches the coil connections every half turn to keep torque pointing the same way.",
-    tip: "Adjust supply voltage around zero to reverse an ideal unloaded motor.",
+    tip: "Reverse the voltage to reverse the motor. A dot means current toward you, a cross means away.",
     start: 80,
     speed: (v) => (v - 0.5) * 9,
     draw(c, v, t) {
+      // Shaft end view. Dots indicate current toward the viewer, crosses away.
       box(c, 60, 42, 65, 106, orange);
       box(c, 295, 42, 65, 106, blue);
       c.font = "bold 24px Arial";
       c.fillStyle = "white";
       c.fillText("N", 84, 104);
       c.fillText("S", 319, 104);
-      c.save();
-      c.translate(210, 95);
-      c.rotate(t);
-      for (let i = -2; i <= 2; i++) box(c, -58, i * 9, 116, 7, "#c46a2b");
-      disk(c, 0, 0, 15, ink);
-      c.restore();
+      disk(c, 210, 95, 68, "#b7c5cf");
+      disk(c, 210, 95, 14, ink);
+      for (const side of [-1, 1]) {
+        const x = 210 + side * Math.cos(t) * 56,
+          y = 95 + side * Math.sin(t) * 56;
+        disk(c, x, y, 12, "#b45b26");
+        if (Math.abs(Math.cos(t)) > 0.07 && v !== 0.5) {
+          if (side * Math.cos(t) * (v - 0.5) < 0) disk(c, x, y, 4, "white");
+          else {
+            c.strokeStyle = "white";
+            c.lineWidth = 3;
+            c.beginPath();
+            c.moveTo(x - 5, y - 5);
+            c.lineTo(x + 5, y + 5);
+            c.moveTo(x - 5, y + 5);
+            c.lineTo(x + 5, y - 5);
+            c.stroke();
+          }
+        }
+      }
       return (
         ((v - 0.5) * 24).toFixed(1) +
         " V · " +

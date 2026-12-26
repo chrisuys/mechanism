@@ -341,6 +341,10 @@ export function model(canvas, id = "differential") {
   resize();
   return {
     focus,
+    step() {
+      rig.step?.();
+      dirty = true;
+    },
     draw(dt, speed, bias) {
       if (canvas.clientWidth !== width || canvas.clientHeight !== height)
         resize();

@@ -436,3 +436,8 @@ dialog.lab {
 [data-lab="field"] .meters div:last-child b {
   color: #0872c5;
 }
+@media (max-width: 520px) {
+  [data-lab="motor"] #hint {
+    display: none;
+  }
+}

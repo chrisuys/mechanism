@@ -14,22 +14,22 @@ const labs = {
     foot: "Ideal flow · Motion slowed",
   },
   motor: {
-    labels: ["Supply", "Polarity", "Speed"],
+    labels: ["Supply", "Drive", "Speed"],
     units: "Supply voltage",
     start: 75,
     presets: ["−12 V", "Off", "+12 V"],
-    views: ["Motor", "Rotor", "Exploded"],
+    views: ["Motor", "Current", "Exploded"],
     meters: (v) => [
       ((v - 50) * 0.24).toFixed(1) + " V",
       v === 50 ? "Off" : v > 50 ? "Forward" : "Reverse",
       Math.abs(v - 50) * 2 + "%",
     ],
     notes: [
-      "The stationary poles create a magnetic field. Current in the copper windings produces torque. Move the voltage through zero to reverse rotation.",
-      "The fixed black brushes touch the segmented copper commutator on the left. As it turns, it switches current between rotor windings to sustain torque.",
-      "The outer field assembly stays still. The shaft, windings and copper commutator turn as one rotor. The brushes slide against it.",
+      "The red north pole and blue south pole stay fixed. Current flows in opposite directions along the two sides of the copper loop. The magnetic forces turn the shaft. Reverse the voltage to reverse the torque.",
+      "Cyan arrows show conventional current. Each half turn, the split ring swaps which brush touches each end of the coil. Current reverses in the loop so torque keeps the same direction. Use +15° to step through the brief gap in contact.",
+      "The copper loop, iron core, split ring and shaft turn together. The black brushes and magnetic poles stay fixed. Red and blue wire tips show positive and negative supply.",
     ],
-    foot: "Ideal no-load speed · % of maximum",
+    foot: "Single-coil DC · Ideal no-load speed",
   },
   gears: {
     labels: ["12 teeth", "Reduction", "24 teeth"],

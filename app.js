@@ -256,6 +256,20 @@ async function openLab(l) {
     paused = !paused;
     playback();
   };
+  if (l.id === "motor") {
+    const step = document.createElement("button");
+    step.textContent = "+15°";
+    step.setAttribute(
+      "aria-label",
+      "Pause and turn shaft manually by 15 degrees",
+    );
+    step.onclick = () => {
+      paused = true;
+      playback();
+      sim.step();
+    };
+    rate.after(step);
+  }
   rate.onclick = () => {
     slow = !slow;
     rate.textContent = slow ? "¼×" : "1×";
