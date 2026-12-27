@@ -574,16 +574,17 @@ export function machine(
       arrows = [],
       contacts = [];
     band(rotor, chrome, 0.158, -3.14, 6.54);
-    band(rotor, black, 0.52, -1.18, 2.36);
+    const core = group(rotor);
+    band(core, black, 0.52, -1.18, 2.36);
     for (let j = 0; j < 21; j++)
-      band(rotor, steel, 0.62, -1.15 + j * 0.11, 0.098, 0.008);
-    for (let y of [-1.25, 1.16]) band(rotor, black, 0.68, y, 0.09);
+      band(core, steel, 0.62, -1.15 + j * 0.11, 0.098, 0.008);
+    for (let y of [-1.25, 1.16]) band(core, black, 0.68, y, 0.09);
     band(rotor, black, 0.43, -2.58, 0.84);
     band(rotor, steel, 0.29, 1.79, 0.48);
     box(rotor, black, 0, 2.92, 0.157, 0.078, 0.65, 0.038);
     // A single turn goes around the shaft at the far end. The two open
     // ends terminate on insulated, diametrically opposite copper segments.
-    pipe(
+    const winding = pipe(
       rotor,
       copper,
       [
@@ -603,6 +604,11 @@ export function machine(
       ],
       0.089,
     );
+    // Markers follow arc length along the same spline as the copper wire.
+    const path = winding.geometry.parameters.path;
+    const markers = Array.from({ length: 19 }, () => bead(rotor, glow, 0.111));
+    const supports = [];
+    let flow = 0;
     function sector(g, m, inner, outer, start, end, halfAngle) {
       const profile = [
         [inner, start],
@@ -640,7 +646,7 @@ export function machine(
       poles.push(shoe);
       if (s < 0) shoe.rotation.y = segment.rotation.y = pi;
       sector(segment, copper, 0.431, 0.51, -2.53, -1.78, pi / 2 - 0.07);
-      box(segment, black, 0.687, 0, 0, 0.13, 2.43, 0.29);
+      supports.push(box(segment, black, 0.687, 0, 0, 0.13, 2.43, 0.29));
       const pole = s < 0 ? red : blue;
       sector(shoe, pole, 1.105, 1.365, -1.28, 1.28, 0.78);
       sector(shoe, green, 1.365, 1.45, -1.42, 1.42, 0.91);
@@ -653,7 +659,7 @@ export function machine(
       box(brushes, black, s * 0.63, -2.16, 0, 0.24, 0.38, 0.054, 0.005);
       box(brushes, black, s * 0.875, -2.16, 0, 0.28, 0.45, 0.29);
       box(brushes, gold, s * 1.065, -2.16, 0, 0.11, 0.53, 0.38);
-      pipe(
+      const wire = pipe(
         brushes,
         black,
         [
@@ -665,9 +671,14 @@ export function machine(
         0.064,
       );
       const lead = at(bead(brushes, red, 0.128), s * 1.32, -2.93, 0);
-      contacts.push({ s, lead });
+      lead.userData.lead = true;
+      // Move from the terminal to the fixed brush, then over the copper
+      // segment to its solder joint. The segment changes each half turn.
+      const cable = wire.geometry.parameters.path;
+      const dots = Array.from({ length: 7 }, () => bead(brushes, glow, 0.086));
+      contacts.push({ s, lead, cable, dots });
       const arrow = at(
-        mesh(rotor, new T.ConeGeometry(0.165, 0.36, 24), glow),
+        mesh(rotor, new T.ConeGeometry(0.19, 0.42, 24), glow),
         s * 0.89,
         0,
         0,
@@ -677,23 +688,28 @@ export function machine(
     phase = -Math.PI / 4;
     let currentView = 0;
     return {
-      scale: [0.94, 0.84, 1.32],
-      step() {
-        const increment = pi / 12;
+      scale: [0.9, 0.84, 1.32],
+      get angle() {
+        return phase;
+      },
+      step(direction = 1) {
+        const increment = (direction * pi) / 12;
         phase = (Math.floor(phase / increment + 1e-6) + 1) * increment;
       },
       focus(i) {
         currentView = i;
+        core.visible = i !== 1;
+        for (const part of supports) part.visible = i !== 1;
         poles.forEach((p) => (p.visible = i !== 1));
         return [
           [0.39, 0.31, 1],
-          [-0.53, 0.31, 1],
+          [-0.32, 0.19, 1],
           [0.45, 0.33, 1],
         ][i];
       },
       update(dt, speed, v, e) {
         const supply = 2 * v - 1;
-        phase += dt * speed * supply * 3.5;
+        phase += dt * speed * supply * 2;
         rotor.rotation.y = phase;
         const alignment = Math.cos(phase);
         const direction =
@@ -704,8 +720,39 @@ export function machine(
           arrow.visible = !!direction && currentView !== 2;
           arrow.rotation.x = s * direction > 0 ? 0 : pi;
         }
-        for (const { s, lead } of contacts)
+        const conducting = !!direction && currentView !== 2 && e < 0.04;
+        if (conducting)
+          flow = (flow + dt * speed * (0.48 + Math.abs(supply) * 0.35)) % 1;
+        markers.forEach((dot, j) => {
+          dot.visible = conducting;
+          if (conducting)
+            path.getPointAt(
+              (1 + j / markers.length + flow * direction) % 1,
+              dot.position,
+            );
+        });
+        for (const { s, lead, cable, dots } of contacts) {
           lead.material = !supply ? black : s * supply > 0 ? red : blue;
+          dots.forEach((dot, j) => {
+            dot.visible = conducting;
+            if (!conducting) return;
+            const t =
+              (2 + j / dots.length + flow * s * Math.sign(supply) * 2) % 1;
+            if (t < 0.44) cable.getPointAt(1 - t / 0.44, dot.position);
+            else if (t < 0.7)
+              at(dot, s * (1.1 - (0.59 * (t - 0.44)) / 0.26), -2.16, 0.14);
+            else {
+              const q = (t - 0.7) / 0.3,
+                angle = q * Math.atan(Math.tan(phase));
+              at(
+                dot,
+                s * 0.51 * Math.cos(angle),
+                -2.16 + 0.32 * q,
+                -s * 0.51 * Math.sin(angle),
+              );
+            }
+          });
+        }
         poles.forEach((p, i) => (p.position.x = (2 * i - 1) * e * 1.04));
         brushes.position.y = -e * 0.81;
         rotor.position.y = e * 0.7;

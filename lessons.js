@@ -104,40 +104,98 @@ const lessons = [
     text: "Current through a coil in a magnetic field creates opposite forces on its two sides. Together they turn the shaft. A brushed DC motor switches the coil connections every half turn to keep torque pointing the same way.",
     tip: "Reverse the voltage to reverse the motor. A dot means current toward you, a cross means away.",
     start: 80,
-    speed: (v) => (v - 0.5) * 9,
+    speed: (v) => (v - 0.5) * 4,
     draw(c, v, t) {
-      // Shaft end view. Dots indicate current toward the viewer, crosses away.
-      box(c, 60, 42, 65, 106, orange);
-      box(c, 295, 42, 65, 106, blue);
-      c.font = "bold 24px Arial";
-      c.fillStyle = "white";
-      c.fillText("N", 84, 104);
-      c.fillText("S", 319, 104);
-      disk(c, 210, 95, 68, "#b7c5cf");
-      disk(c, 210, 95, 14, ink);
-      for (const side of [-1, 1]) {
-        const x = 210 + side * Math.cos(t) * 56,
-          y = 95 + side * Math.sin(t) * 56;
-        disk(c, x, y, 12, "#b45b26");
-        if (Math.abs(Math.cos(t)) > 0.07 && v !== 0.5) {
-          if (side * Math.cos(t) * (v - 0.5) < 0) disk(c, x, y, 4, "white");
-          else {
-            c.strokeStyle = "white";
-            c.lineWidth = 3;
-            c.beginPath();
-            c.moveTo(x - 5, y - 5);
-            c.lineTo(x + 5, y + 5);
-            c.moveTo(x - 5, y + 5);
-            c.lineTo(x + 5, y - 5);
-            c.stroke();
-          }
-        }
+      // Look along the shaft from the brushes. Local +Y points into the page.
+      const cyan = "#59f5ff",
+        amber = "#ffbb48",
+        field = "#9bb6fa",
+        white = "#f6fbff",
+        alignment = Math.cos(t),
+        on = v !== 0.5 && Math.abs(alignment) >= Math.sin(0.07);
+      c.save();
+      function label(x, y, msg, color, size = 15, align = "left") {
+        c.font = "bold " + size + "px Arial, sans-serif";
+        c.fillStyle = color;
+        c.textAlign = align;
+        c.textBaseline = "middle";
+        c.fillText(msg, x, y);
       }
-      return (
-        ((v - 0.5) * 24).toFixed(1) +
-        " V · " +
-        (v === 0.5 ? "Stopped" : v > 0.5 ? "Clockwise" : "Counterclockwise")
-      );
+      function line(x, y, X, Y, color, w) {
+        c.lineWidth = w;
+        c.strokeStyle = color;
+        c.beginPath();
+        c.moveTo(x, y);
+        c.lineTo(X, Y);
+        c.stroke();
+      }
+      function arrow(x, y, X, Y, color, w) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(Math.atan2(Y - y, X - x));
+        const d = Math.hypot(X - x, Y - y);
+        line(0, 0, d - w * 2, 0, color, w);
+        c.beginPath();
+        c.moveTo(d, 0);
+        c.lineTo(d - w * 2.8, -w * 1.55);
+        c.lineTo(d - w * 2.8, w * 1.55);
+        c.closePath();
+        c.fillStyle = color;
+        c.fill();
+        c.restore();
+      }
+      function symbol(x, y, out) {
+        if (out) disk(c, x, y, 4.5, cyan);
+        else
+          for (let s of [-1, 1])
+            line(x - 5, y - s * 5, x + 5, y + s * 5, cyan, 3);
+      }
+      for (let [x, color, pole] of [
+        [6, "#e95038", "N"],
+        [211, "#2383da", "S"],
+      ]) {
+        c.fillStyle = color;
+        c.beginPath();
+        c.roundRect(x, 37, 36, 116, 7);
+        c.fill();
+        label(x + 18, 95, pole, white, 22, "center");
+      }
+      disk(c, 126, 95, 75, "#111e30");
+      for (let y of [55, 95, 135]) arrow(46, y, 207, y, field, 2.8);
+      const dx = 53 * alignment,
+        dy = 53 * Math.sin(t);
+      line(126 - dx, 95 - dy, 126 + dx, 95 + dy, "#65758b", 13);
+      disk(c, 126, 95, 12, "#8fa2b8");
+      disk(c, 126, 95, 7, "#152235");
+      for (let s of [-1, 1]) {
+        const x = 126 + s * dx,
+          y = 95 + s * dy,
+          sign = Math.sign(s * alignment * (v - 0.5));
+        if (on) arrow(x, y, x, y + sign * 41, amber, 5);
+        disk(c, x, y, 15, s > 0 ? "#ff8845" : "#d57236");
+        disk(c, x, y, 11, "#112338");
+        if (on) symbol(x, y, sign < 0);
+      }
+      label(266, 23, "CURRENT", cyan, 14);
+      symbol(274, 49, true);
+      label(292, 49, "Toward you", white, 16);
+      symbol(274, 74, false);
+      label(292, 74, "Away from you", white, 16);
+      arrow(263, 104, 286, 104, field, 3);
+      label(292, 104, "Field", field, 16);
+      arrow(274, 141, 274, 119, amber, 4);
+      label(292, 130, "Force", amber, 16);
+      const state =
+        v === 0.5
+          ? "Power off"
+          : !on
+            ? "Contact gap"
+            : v > 0.5
+              ? "Clockwise"
+              : "Anticlockwise";
+      label(266, 165, state, white, 17);
+      c.restore();
+      return state;
     },
   },
   {

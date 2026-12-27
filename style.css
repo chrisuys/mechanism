@@ -1165,3 +1165,36 @@ article footer a:first-child,
     overflow: auto;
   }
 }
+
+[data-lab="motor"] .views button {
+  padding-inline: clamp(7px, 2.4vw, 14px);
+}
+[data-lab="motor"] #shaft-view,
+[data-lab="motor"] .flat canvas {
+  top: 102px;
+  height: calc(100% - 157px);
+  object-fit: contain;
+  cursor: default;
+  background: transparent;
+}
+[data-lab="motor"] .flat canvas {
+  top: 60px;
+  height: calc(100% - 115px);
+}
+.motor-status {
+  color: #84f6ff;
+  background: #152130;
+  padding: 9px 10px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 12px;
+  border-radius: 9px;
+}
+@media(max-width: 380px){
+ [data-lab="motor"] .views {gap: 4px}
+ [data-lab="motor"] .views button {font-size: 12px; padding-inline: 7px}
+ [data-lab="motor"] .transport {left: 10px; gap:4px}
+ [data-lab="motor"] .transport button {padding-inline: 10px}
+ [data-lab="motor"] #hint {right:10px;max-width:68px}
+}

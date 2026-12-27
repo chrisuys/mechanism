@@ -341,8 +341,11 @@ export function model(canvas, id = "differential") {
   resize();
   return {
     focus,
-    step() {
-      rig.step?.();
+    get angle() {
+      return rig.angle;
+    },
+    step(direction) {
+      rig.step?.(direction);
       dirty = true;
     },
     draw(dt, speed, bias) {

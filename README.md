@@ -27,7 +27,7 @@ The 12-tooth input pinion runs at four times the speed of the 48-tooth ring. Rel
 
 ### Brushed DC motor
 
-The motor uses one turn, two opposed permanent magnets and a two-part commutator. The shaft runs along local Y inside a stationary frame. The brush positions stay fixed. Each brush switches segments when the loop passes through its zero-torque position. The arrows represent conventional current, with a short interruption at the insulating gaps. Step through a full revolution with 24 presses of +15°.
+The motor uses one turn, two opposed permanent magnets and a two-part commutator. The shaft runs along local Y inside a stationary frame. The brush positions stay fixed. Each brush switches segments when the loop passes through its zero-torque position. The arrows represent conventional current, with a short interruption at the insulating gaps. Step through a full revolution with 24 presses of Step 15°. The Current cutaway hides the core and magnets to expose the wire. Cyan pulses indicate conventional current direction, not charge speed. Forces looks along the shaft from the brush end and follows the same rotor angle. With north on the left, current toward the viewer produces an upward force and current away produces a downward force. Both disappear at zero voltage or while the brush crosses the insulating gap.
 
 The displayed speed is an idealized fraction of no-load speed at 12 V. Playback assumes momentum carries the rotor through the gaps. It does not model starting at dead center, acceleration, load, inductance or brush arcing.
 

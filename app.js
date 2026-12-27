@@ -297,10 +297,13 @@ async function openLab(l) {
     $(".stage").classList.add("flat");
     $(".views").hidden = true;
     $("#reset").hidden = true;
-    let phase = 0;
+    let phase = l.id === "motor" ? -Math.PI / 4 : 0;
     const ctx = canvas.getContext("2d");
     ctx.scale(2, 2);
     sim = {
+      get angle() {
+        return phase;
+      },
       focus() {},
       dispose() {},
       draw(dt, speed, bias) {
@@ -318,6 +321,38 @@ async function openLab(l) {
     paused = matchMedia("(prefers-reduced-motion: reduce)").matches,
     slow = false;
   const views = [...document.querySelectorAll(".views button")];
+  // Keep the shaft diagram on the same angle as the 3D winding.
+  const motor = l.id === "motor";
+  let endView, motorStatus, drawnAngle, drawnVoltage;
+  if (motor) {
+    motorStatus = document.createElement("div");
+    motorStatus.className = "motor-status";
+    $(".panel").prepend(motorStatus);
+    if (!flat) {
+      const diagram = document.createElement("canvas");
+      diagram.id = "shaft-view";
+      diagram.width = 1260;
+      diagram.height = 570;
+      diagram.setAttribute(
+        "aria-label",
+        "Shaft end view. Dots show current toward you, crosses away. Gold arrows show magnetic forces.",
+      );
+      diagram.hidden = true;
+      canvas.after(diagram);
+      endView = diagram.getContext("2d");
+      endView.scale(3, 3);
+    }
+  }
+  function selectView() {
+    const forces = motor && view === 2;
+    if (endView) {
+      canvas.style.visibility = forces ? "hidden" : "";
+      endView.canvas.hidden = !forces;
+      $("#reset").hidden = forces;
+      hint.textContent = forces ? "Brush end view" : "Drag to orbit";
+    }
+    sim.focus(motor ? [0, 1, 1, 2][view] : view);
+  }
   function describe() {
     const v = +slider.value;
     if (spec) {
@@ -325,7 +360,7 @@ async function openLab(l) {
       document
         .querySelectorAll(".meters b")
         .forEach((b, i) => (b.textContent = values[i]));
-      $("#explain").textContent = spec.notes[view];
+      $("#explain").textContent = spec.notes[flat && motor ? 2 : view];
       return;
     }
     $("#left").textContent = 100 + v + " rpm";
@@ -345,12 +380,12 @@ async function openLab(l) {
     (b, i) =>
       (b.onclick = () => {
         view = i;
-        sim.focus(i);
+        selectView();
         views.forEach((x) => x.setAttribute("aria-pressed", x === b));
         describe();
       }),
   );
-  $("#reset").onclick = () => sim.focus(view);
+  $("#reset").onclick = selectView;
   slider.oninput = describe;
   document.querySelectorAll(".steer button").forEach(
     (b, i) =>
@@ -384,7 +419,7 @@ async function openLab(l) {
   };
   if (l.id === "motor" && !flat) {
     const step = document.createElement("button");
-    step.textContent = "+15°";
+    step.textContent = "Step 15°";
     step.setAttribute(
       "aria-label",
       "Pause and turn shaft manually by 15 degrees",
@@ -392,7 +427,7 @@ async function openLab(l) {
     step.onclick = () => {
       paused = true;
       playback();
-      sim.step();
+      sim.step(slider.value < 50 ? -1 : 1);
     };
     rate.after(step);
   }
@@ -427,6 +462,32 @@ async function openLab(l) {
       paused ? 0 : slow ? 0.18 : 0.72,
       slider.value / 100,
     );
+    if (motor) {
+      const v = slider.value / 100,
+        t = sim.angle;
+      if (endView && view === 2 && (drawnAngle !== t || drawnVoltage !== v)) {
+        drawnAngle = t;
+        drawnVoltage = v;
+        endView.clearRect(0, 0, 420, 190);
+        l.draw(endView, v, t);
+      }
+      const message =
+        v === 0.5
+          ? "Power off · No coil current or torque"
+          : Math.abs(Math.cos(t)) < Math.sin(0.07)
+            ? "Brush gap · No current. Momentum carries the coil."
+            : flat || view === 2
+              ? "Opposite forces twist the shaft " +
+                (v > 0.5 ? "clockwise" : "anticlockwise")
+              : view === 3
+                ? "The split ring turns with the coil. Brushes stay fixed."
+                : "Cyan current · " +
+                  (v > 0.5
+                    ? "Lower (+) to upper (−) brush"
+                    : "Upper (+) to lower (−) brush");
+      if (motorStatus.textContent !== message)
+        motorStatus.textContent = message;
+    }
     last = now;
     requestAnimationFrame(frame);
   }

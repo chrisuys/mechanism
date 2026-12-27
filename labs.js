@@ -16,20 +16,21 @@ const labs = {
   motor: {
     labels: ["Supply", "Drive", "Speed"],
     units: "Supply voltage",
-    start: 75,
+    start: 50,
     presets: ["−12 V", "Off", "+12 V"],
-    views: ["Motor", "Current", "Exploded"],
+    views: ["Motor", "Current", "Forces", "Exploded"],
     meters: (v) => [
       ((v - 50) * 0.24).toFixed(1) + " V",
       v === 50 ? "Off" : v > 50 ? "Forward" : "Reverse",
       Math.abs(v - 50) * 2 + "%",
     ],
     notes: [
-      "The red north pole and blue south pole stay fixed. Current flows in opposite directions along the two sides of the copper loop. The magnetic forces turn the shaft. Reverse the voltage to reverse the torque.",
-      "Cyan arrows show conventional current. Each half turn, the split ring swaps which brush touches each end of the coil. Current reverses in the loop so torque keeps the same direction. Use +15° to step through the brief gap in contact.",
-      "The copper loop, iron core, split ring and shaft turn together. The black brushes and magnetic poles stay fixed. Red and blue wire tips show positive and negative supply.",
+      "Switch on +12 V. The lower brush feeds current into the split ring. Current goes out along one side of the copper loop and returns along the other. Select Current to see inside.",
+      "The magnets and core are hidden here. Follow cyan markers from the positive brush, through the ring and loop, to the negative brush. Tap Step 15° until the brushes reach the gaps. The next step swaps the connections.",
+      "Look down the shaft from the brushes. The field points from north to south. The field pushes the wire up where current comes toward you, and down where it flows away. On opposite sides of the shaft, both forces turn it the same way. Reverse the voltage to flip both pushes.",
+      "The black brushes stay still. The two copper halves of the split ring turn with the coil. Every half turn, the brushes swap which half they touch. This reverses the current in the winding and keeps the torque in the same direction.",
     ],
-    foot: "Single-coil DC · Ideal no-load speed",
+    foot: "Ideal DC motor · Motion slowed",
   },
   gears: {
     labels: ["12 teeth", "Reduction", "24 teeth"],
