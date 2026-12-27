@@ -452,4 +452,31 @@ const lessons = [
       return "Shaft speed " + Math.round(v * 100) + "%";
     },
   },
+  {
+    id: "planet",
+    cover: 12,
+    title: "Planetary Gearbox",
+    cat: "Mechanical",
+    minutes: 4,
+    text: "A sun gear sits between three planets inside a toothed ring. Their axles share a carrier. Lock one part and drive another to change the output speed or direction.",
+    tip: "Lock the ring, sun or carrier and track the cyan marks.",
+    speed: () => 2.4,
+    draw(c, v, t) {
+      const a = v === 0.5 ? 0 : t,
+        b = v === 0 ? t / 4 : v === 0.5 ? t * 0.75 : 0,
+        d = (4 * b - a) / 3;
+      disk(c, 210, 95, 92, blue);
+      disk(c, 210, 95, 79, "#eee");
+      disk(c, 210 + 85 * Math.cos(d), 95 + 85 * Math.sin(d), 4, "white");
+      gear(c, 210, 95, 27, a, "#eda223");
+      for (let i = 0; i < 3; i++) {
+        let q = b + (i * tau) / 3,
+          x = 210 + 54 * Math.cos(q),
+          y = 95 + 54 * Math.sin(q);
+        gear(c, x, y, 27, 2 * b - a + tau / 24, "#777");
+        disk(c, x, y, 6, orange);
+      }
+      return "Output " + [90, 270, -120][2 * v] + " rpm";
+    },
+  },
 ];

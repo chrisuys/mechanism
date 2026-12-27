@@ -1,4 +1,9 @@
 const episodes = {
+  planet: [
+    "planetary-gearbox",
+    "Change which part of a planetary gearbox is locked to switch between forward speeds and reverse.",
+    "Can you make the ring turn at −120 rpm?",
+  ],
   jet: [
     "jet-engine",
     "Look inside a single-shaft turbojet and follow the flow from intake to nozzle.",
@@ -460,6 +465,10 @@ function openReading(l) {
 
 function addChallenge(lesson, slider) {
   const challenges = {
+    planet: [
+      100,
+      "The carrier is fixed. The ring now turns opposite the sun at one third of its speed.",
+    ],
     jet: [
       0,
       "Both sets of blades stop together in this model. A real rotor coasts down and can keep turning in moving air.",

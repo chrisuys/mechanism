@@ -15,6 +15,50 @@ const experiment = (prompt, view, target, why, hint) => ({
   hint,
 });
 const sessions = {
+  planet: [
+    question(
+      "How can a transmission reverse without replacing gears?",
+      [
+        "Make the teeth longer",
+        "Change which part is held still",
+        "Stop the input",
+      ],
+      1,
+      "Locking a different part changes how motion passes through the same gears.",
+    ),
+    experiment(
+      "Lock the ring. Watch the planet centers orbit the sun.",
+      0,
+      0,
+      "The sun drives at 360 rpm and the carrier delivers 90 rpm. Four sun turns give one carrier turn.",
+      "Choose Ring under the slider.",
+    ),
+    experiment(
+      "Stop the planets from orbiting. Make the ring turn backward.",
+      0,
+      100,
+      "With the carrier locked, the planets spin in place. The sun drives them backward and their outer teeth drive the ring in that same reverse direction.",
+      "Tap Carrier.",
+    ),
+    question(
+      "With the ring fixed, how many carrier turns come from eight sun turns?",
+      ["Two", "Four", "Eight"],
+      0,
+      "The reduction is four to one. Eight divided by four gives two.",
+      "Four turns in give one turn out.",
+    ),
+    question(
+      "The carrier is fixed. Why is the ring slower than the sun?",
+      [
+        "Its teeth slip",
+        "It has fewer teeth",
+        "It has three times as many teeth",
+      ],
+      2,
+      "The 36-tooth ring needs three times the tooth travel of the 12-tooth sun. At 360 rpm in, the ring turns at 120 rpm in reverse.",
+      "Compare 36 teeth with 12.",
+    ),
+  ],
   jet: [
     question(
       "What keeps a turbojet’s front compressor spinning after startup?",

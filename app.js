@@ -268,6 +268,7 @@ async function openLab(l) {
       .join("");
     slider.min = 0;
     slider.max = 100;
+    slider.step = spec.step ?? 1;
     slider.value = spec.start;
     slider.setAttribute("aria-label", spec.units);
     $(".panel small").textContent = spec.foot;

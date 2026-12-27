@@ -124,6 +124,99 @@ export function machine(
     }
   }
   let phase = 0;
+  if (id === "planet") {
+    const sun = group(scene),
+      ring = group(scene),
+      carrier = group(scene),
+      cage = group(carrier),
+      planets = [];
+    const r = 0.61;
+    spur(sun, 12, r, gold, false);
+    box(sun, black, 0.412, 0, 0.295, 0.155, 0.123, 0.03);
+    at(bead(sun, glow, 0.057), 0.416, 0, 0.315);
+    // The internal tooth profile is the inverse of the common module spur.
+    const blank = new T.Shape(),
+      inner = new T.Path();
+    blank.absarc(0, 0, 2.16, 0, tau, false);
+    for (let j = 0; j < 36; j++) {
+      for (const [u, d] of [
+        [-0.5, 1.17],
+        [-0.36, 1.17],
+        [-0.245, 0],
+        [-0.13, -0.85],
+        [0.13, -0.85],
+        [0.245, 0],
+        [0.36, 1.17],
+      ]) {
+        const a = (tau * (j + u)) / 36,
+          R = 3 * r + (d * r) / 6;
+        inner[j === 0 && u === -0.5 ? "moveTo" : "lineTo"](
+          R * Math.cos(a),
+          R * Math.sin(a),
+        );
+      }
+    }
+    inner.closePath();
+    blank.holes.push(inner);
+    mesh(
+      ring,
+      new T.ExtrudeGeometry(blank, {
+        depth: 0.55,
+        bevelSegments: 1,
+        bevelThickness: 0.009,
+        bevelSize: 0.006,
+        curveSegments: 48,
+      }),
+      paint,
+    ).position.z = -0.275;
+    const rim = axis(ring, 0, 0, 0);
+    band(rim, steel, 2.2, -0.3, 0.61, 0.018, 2.135);
+    bolts(rim, 12, 2.048, 0.288, 0.056);
+    box(ring, glow, 2.04, 0.197, 0.31, 0.22, 0.081, 0.05);
+    band(axis(cage, 0, 0, 0), steel, 0.46, -1.15, 0.49);
+    for (let j = 0; j < 3; j++) {
+      const a = (tau * j) / 3,
+        arm = group(cage);
+      arm.rotation.z = a;
+      box(arm, orange, 0.64, 0, -0.685, 1.65, 0.39, 0.18, 0.075);
+      const x = 2 * r * Math.cos(a),
+        y = 2 * r * Math.sin(a);
+      const g = at(group(carrier), x, y);
+      planets.push(g);
+      spur(g, 12, r, steel, false);
+      at(bead(g, black, 0.084), 0.416, 0, 0.284);
+      at(bead(g, glow, 0.053), 0.416, 0, 0.345);
+      const cap = axis(cage, x, y, 0);
+      band(cap, orange, 0.178, -0.76, 1.39);
+      band(cap, chrome, 0.106, 0.63, 0.046);
+      if (!j) band(cap, orange, 0.23, 0.589, 0.041);
+    }
+    let c = 0;
+    return {
+      scale: [0.96, 0.94, 1.17],
+      focus(i) {
+        cage.visible = i !== 1;
+        return [
+          [0.29, 0.28, 1],
+          [0, 0, 1],
+          [0.56, 0.35, 1],
+        ][i];
+      },
+      update(dt, speed, v, e) {
+        // 12*(sun-carrier)+36*(ring-carrier)=0. Integrate to preserve mesh at shifts.
+        const d = dt * speed * 2.4;
+        phase += v < 0.33 || v >= 0.67 ? d : 0;
+        c += v < 0.33 ? d / 4 : v < 0.67 ? d * 0.75 : 0;
+        sun.rotation.z = phase;
+        carrier.rotation.z = c;
+        ring.rotation.z = (4 * c - phase) / 3;
+        for (const p of planets) p.rotation.z = pi / 12 + c - phase;
+        ring.position.z = -e * 0.99;
+        sun.position.z = e * 1.18;
+        cage.position.z = -e * 1.22;
+      },
+    };
+  }
   if (id === "jet") {
     const shell = horizontal(scene),
       rotor = group(horizontal(scene)),

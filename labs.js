@@ -1,4 +1,23 @@
 const labs = {
+  planet: {
+    labels: ["Locked", "Driver", "Output"],
+    units: "Locked member",
+    step: 50,
+    start: 50,
+    presets: ["Ring", "Sun", "Carrier"],
+    views: ["Gearset", "Mesh", "Exploded"],
+    meters: (v) => [
+      ["Ring", "Sun", "Carrier"][v / 50],
+      v === 50 ? "Ring" : "Sun",
+      ["90 rpm", "270 rpm", "−120 rpm"][v / 50],
+    ],
+    notes: [
+      "The input always turns at 360 rpm. The orange axle caps show the carrier. Lock the blue ring or gold sun to take output from the carrier. Lock the carrier to take output from the ring.",
+      "The sun has 12 teeth and the ring has 36. With the ring held still the carrier turns at 12 divided by 48 of the sun speed. With the sun fixed it turns at 36 divided by 48 of the ring speed.",
+      "The orange carrier connects all three planet axles. Holding those axles still lets the planets spin in place and drive the ring backward.",
+    ],
+    foot: "Input 360 rpm · Negative means reverse",
+  },
   jet: {
     labels: ["Throttle", "Compressor", "Turbine"],
     units: "Throttle",
