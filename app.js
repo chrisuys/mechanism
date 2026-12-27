@@ -4,6 +4,8 @@ const paths = {
   Completed: "M21 12a9 9 0 1 1-9-9h3M9 11l3 3 9-10",
   Search: "M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0",
   All: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+  Thermodynamics:
+    "M10 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0M13 8v10m5-12h3m-3 4h2M4 3v6M1 6h6",
   Aerospace:
     "M2 11l8-3 1-5 1-1 1 1 1 5 8 3v2l-8-1-1 6 3 2v1l-4-1-4 1v-1l3-2-1-6-8 1z",
   Automotive: "M2 16v-5l3-6h14l3 6v5H2zm1-6h18M5 16v3m14-3v3M6 13h2m8 0h2",
@@ -269,6 +271,10 @@ async function openLab(l) {
     slider.min = 0;
     slider.max = 100;
     slider.step = spec.step ?? 1;
+    if (spec.stops)
+      $(".steer").replaceChildren(
+        ...spec.presets.map(() => document.createElement("button")),
+      );
     slider.value = spec.start;
     slider.setAttribute("aria-label", spec.units);
     $(".panel small").textContent = spec.foot;
@@ -412,7 +418,7 @@ async function openLab(l) {
   document.querySelectorAll(".steer button").forEach(
     (b, i) =>
       (b.onclick = () => {
-        slider.value = spec ? i * 50 : (i - 1) * 40;
+        slider.value = spec ? (spec.stops?.[i] ?? i * 50) : (i - 1) * 40;
         describe();
       }),
   );

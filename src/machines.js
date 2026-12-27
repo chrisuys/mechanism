@@ -124,6 +124,114 @@ export function machine(
     }
   }
   let phase = 0;
+  if (id === "fridge") {
+    const rack = group(scene),
+      unit = at(group(scene), 0, 1.18),
+      valve = at(group(scene), 0, -1.32),
+      runs = [],
+      fans = [];
+    box(rack, black, 0, 0, -0.64, 6.1, 3.96, 0.22, 0.13);
+    for (let x of [-2.82, 2.82])
+      for (let y of [-1.75, 1.75]) stud(rack, x, y, -0.52);
+    band(unit, black, 0.49, -0.58, 1.13, 0.1);
+    band(unit, steel, 0.504, -0.33, 0.07);
+    band(unit, chrome, 0.488, 0.49, 0.12, 0.045);
+    band(unit, paint, 0.32, 0.6, 0.14);
+    box(unit, blue, 0, -0.008, 0.485, 0.55, 0.31, 0.051);
+    for (let x of [-0.16, 0, 0.16])
+      box(unit, chrome, x, 0, 0.52, 0.036, 0.18, 0.03);
+    band(horizontal(valve), gold, 0.25, -0.41, 0.82);
+    band(valve, chrome, 0.16, 0, 0.44);
+    band(valve, red, 0.28, 0.38, 0.105);
+    for (let s of [-1, 1]) {
+      const x = s * 1.93,
+        m = s > 0 ? red : blue;
+      box(rack, m, x, 0, -0.43, 1.76, 2.67, 0.125, 0.12);
+      for (let i = -5; i <= 5; i++)
+        box(rack, steel, x + 0.135 * i, 0, -0.335, 0.043, 2.49, 0.075, 0.012);
+      const fan = at(group(scene), x, 0, -0.19);
+      fans.push(fan);
+      for (let j = 0; j < 6; j++) {
+        const blade = group(fan);
+        blade.rotation.z = (tau * j) / 6;
+        box(blade, m, 0.34, 0, 0, 0.65, 0.235, 0.048, 0.023).rotation.z = 0.2;
+      }
+      band(axis(fan, 0, 0, 0), chrome, 0.21, -0.13, 0.24);
+      let points = [
+        [s * 0.38, 1.37, 0],
+        [s * 0.82, 1.37, 0.23],
+        [x - 0.45 * s, 1.15, 0.28],
+      ];
+      for (let j = 0; j < 6; j++) {
+        const dir = j % 2 ? -1 : 1,
+          y = 1.15 - 0.46 * j;
+        points.push([x + 0.57 * s * dir, y, 0.28]);
+        if (j < 5)
+          points.push(
+            [x + 0.775 * s * dir, y - 0.23, 0.28],
+            [x + 0.57 * s * dir, y - 0.46, 0.28],
+          );
+      }
+      points.push([s * 0.83, -1.32, 0.19], [s * 0.4, -1.32, 0]);
+      if (s < 0) points.reverse();
+      const path = new T.CatmullRomCurve3(
+        points.map((p) => new T.Vector3(...p)),
+      );
+      mesh(
+        scene,
+        new T.TubeGeometry(path, 180, 0.088, 10),
+        s > 0 ? copper : paint,
+      );
+      for (let i = 0; i < 28; i++)
+        runs.push({ s, path, i, d: bead(scene, s > 0 ? gold : glow, 0.099) });
+      for (let j = 0; j < 3; j++) {
+        const arrow = at(group(scene), x, 1 - j, 0.54);
+        box(arrow, m, 0, 0, 0, 0.44, 0.075, 0.06);
+        at(
+          mesh(arrow, new T.ConeGeometry(0.127, 0.24, 16), m),
+          0.28,
+          0,
+          0,
+        ).rotation.z = -pi / 2;
+      }
+    }
+    const pointer = at(
+      mesh(scene, new T.ConeGeometry(0.159, 0.29, 24), glow),
+      0,
+      0,
+      0.72,
+    );
+    pointer.rotation.z = pi;
+    return {
+      scale: [0.97, 0.96, 1.12],
+      focus(i) {
+        rack.visible = i !== 1;
+        return [
+          [0.27, 0.2, 1],
+          [0, 0, 1],
+          [0.56, 0.28, 1],
+        ][i];
+      },
+      update(dt, speed, v, e) {
+        phase += dt * speed;
+        const stage = Math.min(3, Math.floor(v * 4));
+        rack.position.z = -e;
+        unit.position.z = valve.position.z = e * 0.87;
+        at(
+          pointer,
+          [0, 1.9, 0, -1.9][stage],
+          [2.1, 1.62, -0.52, 1.62][stage],
+          0.72 + 0.87 * e,
+        );
+        fans.forEach((f) => (f.rotation.z = phase * 4));
+        for (const { s, path, i, d } of runs) {
+          const q = (i / 28 + phase * 0.14) % 1;
+          path.getPointAt(q, d.position);
+          d.scale.setScalar(s > 0 ? 1.29 - 0.46 * q : 0.87 + 0.44 * q);
+        }
+      },
+    };
+  }
   if (id === "generator") {
     const mount = group(scene),
       rotor = at(group(scene), -0.85, 0.51),

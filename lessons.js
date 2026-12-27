@@ -509,4 +509,40 @@ const lessons = [
       return 60 * v + " Hz";
     },
   },
+  {
+    id: "fridge",
+    cover: 14,
+    title: "Refrigeration Cycle",
+    cat: "Thermodynamics",
+    minutes: 4,
+    text: "A fridge moves heat from the cold cabinet to the warmer room. Follow the refrigerant through compression, condensation, expansion and evaporation.",
+    tip: "Move the pointer to see how pressure and phase change.",
+    draw(c, v, t) {
+      box(c, 80, 29, 264, 130, ink);
+      box(c, 88, 37, 248, 114, "white");
+      box(c, 58, 45, 56, 98, blue);
+      box(c, 306, 45, 56, 98, orange);
+      box(c, 176, 15, 68, 36, ink);
+      box(c, 185, 143, 50, 24, "#e8af2e");
+      for (let j = 0; j < 16; j++) {
+        const a = ((j / 16 + t * 0.09) % 1) * 4;
+        disk(
+          c,
+          a < 1 ? 80 + 260 * a : a < 2 ? 340 : a < 3 ? 340 - 260 * (a - 2) : 80,
+          a < 1
+            ? 33
+            : a < 2
+              ? 33 + 121 * (a - 1)
+              : a < 3
+                ? 154
+                : 154 - 121 * (a - 3),
+          5,
+          "#52f6ff",
+        );
+      }
+      let k = Math.min(3, Math.floor(v * 4));
+      disk(c, [210, 334, 210, 85][k], [33, 94, 154, 94][k], 11, "#ffcf32");
+      return ["Compressor", "Condenser", "Valve", "Evaporator"][k];
+    },
+  },
 ];

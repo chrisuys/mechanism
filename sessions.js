@@ -15,6 +15,46 @@ const experiment = (prompt, view, target, why, hint) => ({
   hint,
 });
 const sessions = {
+  fridge: [
+    question(
+      "Why does the outside coil of a working fridge feel warm?",
+      [
+        "It releases heat into the room",
+        "It stores cold air",
+        "It is the freezer",
+      ],
+      0,
+      "Heat removed from food leaves through the condenser, along with the energy added by the compressor.",
+    ),
+    experiment(
+      "Choose the valve. What happens to pressure as liquid passes through?",
+      0,
+      50,
+      "Pressure drops. Some refrigerant immediately evaporates, cooling the remaining liquid and creating a cold mixture.",
+      "Tap Valve to select the restriction at the bottom.",
+    ),
+    experiment(
+      "Select the coil where refrigerant absorbs heat from the food.",
+      1,
+      100,
+      "Liquid boils in the cold evaporator. The energy for that change comes from the cabinet, so the food cools.",
+      "Choose Cold coil on the right of the controls.",
+    ),
+    question(
+      "Which part brings low-pressure vapor back to high pressure?",
+      ["Expansion valve", "Compressor", "Cold coil"],
+      1,
+      "The compressor uses electrical energy to do work on the vapor. It leaves hotter and at a higher pressure.",
+      "Look at the unit on top.",
+    ),
+    question(
+      "Leave the fridge door open in a sealed, insulated room. What happens overall?",
+      ["The room cools", "The temperature never changes", "The room warms"],
+      2,
+      "Both coils now exchange heat with the same room. The fridge returns the heat it absorbed plus its electrical energy.",
+      "Remember the compressor needs energy.",
+    ),
+  ],
   generator: [
     question(
       "A strong magnet sits motionless beside a fixed coil. What voltage does it induce?",
@@ -642,7 +682,10 @@ function startSession(lesson, slider, views) {
   function check() {
     const item = steps[index];
     if (free || item?.target === undefined || ready) return;
-    if (+slider.value === item.target) {
+    if (
+      labs[lesson.id]?.matches?.(+slider.value, item.target) ??
+      +slider.value === item.target
+    ) {
       ready = true;
       respond(item.why, true);
     } else respond(item.hint, false);

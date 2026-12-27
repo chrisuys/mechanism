@@ -1,4 +1,28 @@
 const labs = {
+  fridge: {
+    labels: ["Component", "Pressure", "Exit state"],
+    units: "Position in cycle",
+    start: 35,
+    presets: ["Compress", "Hot coil", "Valve", "Cold coil"],
+    stops: [0, 33, 50, 100],
+    matches: (v, target) =>
+      Math.min(3, Math.floor(v / 25)) === Math.min(3, Math.floor(target / 25)),
+    views: ["Cycle", "Coils", "Exploded"],
+    meters: (v) => {
+      const i = Math.min(3, Math.floor(v / 25));
+      return [
+        ["Compressor", "Condenser", "Valve", "Evaporator"][i],
+        ["Rises", "High", "Falls", "Low"][i],
+        ["Vapor", "Liquid", "Mixture", "Vapor"][i],
+      ];
+    },
+    notes: [
+      "Select a component. The compressor at the top raises vapor pressure and temperature. The red condenser releases heat and returns liquid to the valve.",
+      "The blue evaporator absorbs heat as liquid boils. The warm coil on the right releases that heat plus the energy supplied to the compressor. The arrows show heat flow.",
+      "The valve at the bottom restricts the liquid. Its pressure falls, some liquid evaporates and the mixture cools. The fan and tubing are separated here for inspection.",
+    ],
+    foot: "Ideal vapor-compression cycle · Markers trace the refrigerant",
+  },
   generator: {
     labels: ["Rotor", "Peak voltage", "Frequency"],
     units: "Rotor speed",

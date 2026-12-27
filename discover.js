@@ -1,4 +1,9 @@
 const episodes = {
+  fridge: [
+    "refrigeration-cycle",
+    "Trace changing refrigerant pressure and phase through a refrigerator and locate the two heat exchangers.",
+    "Can you locate the evaporator where liquid absorbs heat and boils?",
+  ],
   generator: [
     "electric-generator",
     "Spin a magnet beside a copper coil and watch the induced AC voltage change with rotor speed.",
@@ -470,6 +475,10 @@ function openReading(l) {
 
 function addChallenge(lesson, slider) {
   const challenges = {
+    fridge: [
+      100,
+      "The cold evaporator takes in heat. Refrigerant leaves as low-pressure vapor.",
+    ],
     generator: [
       100,
       "3,600 turns per minute gives 60 revolutions per second and 60 AC cycles per second.",
@@ -536,7 +545,10 @@ function addChallenge(lesson, slider) {
       $(".panel").dataset.mode !== "free" ||
       (lesson.id === "turbo"
         ? +slider.value * (100 - Number($(".extra input").value)) !== 5000
-        : +slider.value !== goal) ||
+        : !(
+            labs[lesson.id]?.matches?.(+slider.value, goal) ??
+            +slider.value === goal
+          )) ||
       challenge.classList.contains("good")
     )
       return;

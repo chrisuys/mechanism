@@ -1201,3 +1201,6 @@ article footer a:first-child,
 .extra{display:block;font-size:14px;font-weight:bold;margin-top:10px}
 .extra output{display:inline;color:#0872c5}
 .panel:not([data-mode="free"]) .extra{display:none}
+[data-lab="fridge"] .steer{gap:2px}
+[data-lab="fridge"] .steer button{padding:4px 2px;font-size:12px}
+[data-lab="fridge"] .meters b{font-size:clamp(12px,3.5vw,17px)}
