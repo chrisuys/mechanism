@@ -1,4 +1,18 @@
 const labs = {
+  jet: {
+    labels: ["Throttle", "Compressor", "Turbine"],
+    units: "Throttle",
+    start: 30,
+    presets: ["Fuel off", "Half", "Full"],
+    views: ["Cutaway", "Shaft", "Exploded"],
+    meters: (v) => [v + "%", v + "%", v + "%"],
+    notes: [
+      "Cyan air enters the compressor on the left. Fuel burns in slower, recirculating air behind the injectors. The hot gas expands through the turbine and nozzle.",
+      "Both sets of blades turn together. Hot gas turns the copper turbine, which drives the blue compressor through the shared shaft.",
+      "The casing directs the flow. The nozzle at the back turns remaining gas pressure into exhaust speed. This model skips startup, coast-down and windmilling.",
+    ],
+    foot: "Single-shaft turbojet · Illustrative speeds",
+  },
   turbo: {
     labels: ["Engine", "Bypass", "Boost"],
     units: "Engine speed",

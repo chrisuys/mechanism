@@ -124,6 +124,121 @@ export function machine(
     }
   }
   let phase = 0;
+  if (id === "jet") {
+    const shell = horizontal(scene),
+      rotor = group(horizontal(scene)),
+      front = group(rotor),
+      back = group(rotor),
+      burner = group(scene),
+      flow = [];
+    function duct(x, x2, r, r2, m) {
+      const pts = [
+        [r, x],
+        [r2, x2],
+        [r2 + 0.09, x2],
+        [r + 0.09, x],
+        [r, x],
+      ].map((p) => new T.Vector2(...p));
+      mesh(shell, new T.LatheGeometry(pts, 48, pi / 2, pi), m);
+    }
+    duct(-3, -1, 1.18, 0.88, paint);
+    duct(-1, 1, 0.88, 0.98, steel);
+    duct(1, 2, 0.98, 1.04, copper);
+    duct(2, 3, 1.04, 0.68, black);
+    for (let [x, r] of [
+      [-3, 1.18],
+      [-1, 0.88],
+      [1, 0.98],
+      [2, 1.04],
+      [2.96, 0.7],
+    ])
+      band(shell, chrome, r + 0.13, x, 0.07, 0.016, r);
+    band(rotor, chrome, 0.16, -2.97, 5.71);
+    box(rotor, gold, 0, 0, 0.16, 0.065, 5.42, 0.03);
+    for (let i = 0; i < 4; i++) {
+      const x = -2.68 + i * 0.465,
+        g = at(group(front), 0, x),
+        r = 1.12 - 0.068 * i;
+      impeller(g, r, 12, blue, 0.65);
+      band(g, steel, 0.29 + i * 0.046, -0.23, 0.46);
+      const stator = at(group(shell), 0, x + 0.228);
+      for (let j = 0; j < 6; j++) {
+        const vane = group(stator);
+        vane.rotation.y = pi / 2 + (pi * (j + 0.5)) / 6;
+        box(vane, chrome, 0, 0, r * 0.7, 0.05, 0.094, r * 0.6).rotation.z =
+          -0.5;
+      }
+    }
+    for (let i = 0; i < 2; i++)
+      impeller(at(group(back), 0, 1.25 + 0.49 * i), 0.94, 12, copper, -0.64);
+    const nose = mesh(front, new T.ConeGeometry(0.33, 0.59, 40), chrome);
+    nose.rotation.x = pi;
+    nose.position.y = -3.13;
+    at(mesh(back, new T.ConeGeometry(0.39, 0.83, 40), steel), 0, 2.39);
+    for (let s of [-1, 1]) {
+      const chamber = horizontal(burner, 0, s * 0.57, 0);
+      band(chamber, black, 0.29, -0.97, 0.24, 0.018, 0.11);
+      band(chamber, gold, 0.19, -0.74, 0.14);
+      for (let j = 0; j < 4; j++)
+        band(chamber, chrome, 0.32, -0.54 + 0.41 * j, 0.058, 0.01, 0.29);
+      const flame = at(
+        mesh(chamber, new T.ConeGeometry(0.24, 1.27, 28), orange),
+        0,
+        0,
+      );
+      const center = at(
+        mesh(chamber, new T.ConeGeometry(0.175, 1.31, 24), gold),
+        0,
+        0,
+        0.09,
+      );
+      for (let j = 0; j < 19; j++)
+        flow.push({
+          s,
+          j,
+          flame,
+          center,
+          d: bead(scene, j < 10 ? glow : orange, 0.056),
+        });
+    }
+    return {
+      scale: [0.92, 0.86, 1.2],
+      focus(i) {
+        shell.visible = i !== 1;
+        return [
+          [-0.47, 0.34, 1],
+          [0, 0.05, 1],
+          [-0.54, 0.3, 1],
+        ][i];
+      },
+      update(dt, speed, v, e) {
+        phase += dt * speed * v * 4.3;
+        rotor.rotation.y = phase;
+        front.position.y = -e * 0.77;
+        back.position.y = e * 0.74;
+        shell.position.z = -1.4 * e;
+        burner.position.y = e * 0.9;
+        for (const { s, j, flame, center, d } of flow) {
+          if (!j)
+            for (const f of [flame, center]) {
+              f.visible = v > 0;
+              f.scale.y =
+                (0.38 + 0.62 * v) * (0.96 + 0.07 * Math.sin(phase * 5 + s));
+              f.position.y = -0.61 + 0.63 * f.scale.y;
+            }
+          const cold = j < 10,
+            q = (phase * 0.31 + (cold ? j / 10 : (j - 10) / 9)) % 1;
+          d.visible = v > 0 && e < 0.06;
+          at(
+            d,
+            cold ? -3.65 + q * 3.22 : -0.42 + 4.2 * q,
+            s * (cold ? 0.78 - 0.18 * q : 0.54 - 0.23 * q * q),
+            cold ? 0.53 : 0.45,
+          );
+        }
+      },
+    };
+  }
   // Axial machines use local Y along the main shaft.
   function horizontal(parent, x = 0, y = 0, z = 0) {
     const g = at(group(parent), x, y, z);

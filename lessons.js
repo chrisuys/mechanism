@@ -429,4 +429,27 @@ const lessons = [
       return (2 * v * (1 - g)).toFixed(2) + " bar";
     },
   },
+  {
+    id: "jet",
+    cover: 11,
+    title: "Jet Engine",
+    cat: "Aerospace",
+    minutes: 4,
+    text: "A turbojet takes air in, compresses it and adds heat. The turbine takes enough energy to keep the compressor running. The nozzle accelerates gas backward to push the engine forward.",
+    tip: "Change the throttle and compare both ends of the shaft.",
+    speed: (v) => 4.3 * v,
+    draw(c, v, t) {
+      box(c, 41, 52, 337, 92, "#abc2d0");
+      box(c, 34, 90, 352, 10);
+      for (let x of [95, 310]) gear(c, x, 95, 38, t, x === 95 ? blue : orange);
+      for (let s of [-1, 1]) {
+        if (v) box(c, 159, 87 + s * 20, 44 + 65 * v, 16, orange);
+        for (let j = 0; j < 12; j++) {
+          let x = 12 + ((t * 24 + j * 33) % 396);
+          disk(c, x, 95 + s * 39, 3, x < 180 ? blue : orange);
+        }
+      }
+      return "Shaft speed " + Math.round(v * 100) + "%";
+    },
+  },
 ];

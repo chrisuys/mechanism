@@ -4,6 +4,8 @@ const paths = {
   Completed: "M21 12a9 9 0 1 1-9-9h3M9 11l3 3 9-10",
   Search: "M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0",
   All: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+  Aerospace:
+    "M2 11l8-3 1-5 1-1 1 1 1 5 8 3v2l-8-1-1 6 3 2v1l-4-1-4 1v-1l3-2-1-6-8 1z",
   Automotive: "M2 16v-5l3-6h14l3 6v5H2zm1-6h18M5 16v3m14-3v3M6 13h2m8 0h2",
   Robotics:
     "M3 21h10m-8 0v-4h6v4M6 17l-2-9 4-4 8 5m-7 8L7 9l2-2 6 4m0-2 2-2 3 3-3 3-2-2zM18 12l3 3m-4 1v3h3m1-5h2v3",

@@ -1,4 +1,9 @@
 const episodes = {
+  jet: [
+    "jet-engine",
+    "Look inside a single-shaft turbojet and follow the flow from intake to nozzle.",
+    "Can you shut off the fuel and stop both sets of blades?",
+  ],
   turbo: [
     "turbocharger",
     "Follow the exhaust turbine and fresh air compressor, then open the wastegate to control boost.",
@@ -455,6 +460,10 @@ function openReading(l) {
 
 function addChallenge(lesson, slider) {
   const challenges = {
+    jet: [
+      0,
+      "Both sets of blades stop together in this model. A real rotor coasts down and can keep turning in moving air.",
+    ],
     turbo: [
       50,
       "One bar above ambient. More bypass means less exhaust power at the turbine.",

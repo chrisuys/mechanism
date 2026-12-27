@@ -15,6 +15,50 @@ const experiment = (prompt, view, target, why, hint) => ({
   hint,
 });
 const sessions = {
+  jet: [
+    question(
+      "What keeps a turbojet’s front compressor spinning after startup?",
+      ["The hot gas turning the turbine", "The wings", "A battery alone"],
+      0,
+      "Hot gas drives the turbine. Its shaft transmits power to the compressor.",
+    ),
+    experiment(
+      "Set half throttle. Trace the air from the intake to the exhaust.",
+      0,
+      50,
+      "The blue stages compress the air. Fuel burns in the central chamber. The copper blades take energy from the expanding gas.",
+      "Select Half.",
+    ),
+    experiment(
+      "Select full throttle. Compare the two speeds on the exposed shaft.",
+      1,
+      100,
+      "The turbine and compressor are locked to one shaft. They turn at the same speed even though they do different jobs.",
+      "Tap Full.",
+    ),
+    question(
+      "How can a flame stay lit in fast-moving air?",
+      [
+        "The exhaust flows back through the intake",
+        "A sheltered region recirculates hot gas",
+        "Fuel burns inside the compressor",
+      ],
+      1,
+      "The combustion chamber slows some of the air. Recirculating hot gas keeps igniting fresh mixture.",
+      "Look between the compressor and turbine.",
+    ),
+    question(
+      "The nozzle sends gas backward. Why does the engine move forward?",
+      [
+        "The exhaust removes weight",
+        "The nozzle pulls the runway",
+        "The gas pushes back on the engine",
+      ],
+      2,
+      "Changing the gas momentum produces a reaction force on the engine. That forward force is thrust.",
+      "Think of releasing an inflated balloon.",
+    ),
+  ],
   turbo: [
     question(
       "What crosses from the exhaust side to the fresh air side?",

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Jet Engine · Mechanism</title>
+ <meta name="description" content="Look inside a single-shaft turbojet and follow the flow from intake to nozzle.">
+ <link rel="canonical" href="https://mechanism-chi.vercel.app/learn/jet-engine/">
+ <meta property="og:title" content="Jet Engine · Mechanism">
+ <meta property="og:description" content="Look inside a single-shaft turbojet and follow the flow from intake to nozzle.">
+ <meta property="og:image" content="https://mechanism-chi.vercel.app/11.webp">
+ <meta property="og:url" content="https://mechanism-chi.vercel.app/learn/jet-engine/">
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css" />
+  <header>
+    <div>
+      <a href="/#Discover" id="logo">Mechanism</a>
+      <nav></nav>
+      <button id="search" aria-label="Search lessons"></button>
+    </div>
+  </header>
+  <main>
+    <div id="feed"><div class="player"><video controls playsinline preload="none" poster="/media/jet.webp" src="/media/jet.mp4"></video></div><div class="story"><h1>Jet Engine</h1><p>A turbojet takes air in, compresses it and adds heat. The turbine takes enough energy to keep the compressor running. The nozzle accelerates gas backward to push the engine forward.</p></div></div>
+    <div id="catalog" hidden>
+    <h1></h1><div id="summary"></div>
+    <input
+      type="search"
+      placeholder="Search lessons and categories"
+      aria-label="Search"
+      hidden
+    />
+    <section></section>
+    <div id="grid"></div>
+  </div></main>
+  <div id="toast" role="status" hidden></div>
+  <dialog><div id="lesson"></div></dialog>
+  <script src="/lessons.js"></script>
+  <script src="/labs.js"></script>
+  <script src="/sessions.js"></script>
+  <script src="/discover.js"></script>
+  <script src="/app.js"></script>
+</html>
