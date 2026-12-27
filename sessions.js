@@ -15,6 +15,46 @@ const experiment = (prompt, view, target, why, hint) => ({
   hint,
 });
 const sessions = {
+  generator: [
+    question(
+      "A strong magnet sits motionless beside a fixed coil. What voltage does it induce?",
+      ["A steady high voltage", "No voltage", "An alternating voltage"],
+      1,
+      "The coil responds to changes in magnetic flux. A stationary magnet produces no change here.",
+    ),
+    experiment(
+      "Set 1,800 rpm. Watch the gold dot move above and below the line.",
+      1,
+      50,
+      "The changing flux induces a voltage that reverses every half turn. With one pole pair, 30 turns per second give 30 cycles per second, or 30 Hz.",
+      "Tap 1,800 rpm.",
+    ),
+    experiment(
+      "Double the frequency to 60 Hz. Compare the height of the new waves.",
+      1,
+      100,
+      "The faster field change doubles the peak voltage as well as the frequency. The trace shows twice as many waves in the same interval.",
+      "Choose 3,600 rpm.",
+    ),
+    question(
+      "When does this ideal generator produce its greatest voltage magnitude?",
+      [
+        "When the magnet stops",
+        "When the flux is constant",
+        "When the flux changes fastest",
+      ],
+      2,
+      "The rate of change matters. The voltage peaks even as the flux passes through zero.",
+      "Look for the steepest change in magnetic alignment.",
+    ),
+    question(
+      "With one pole pair, what frequency would 600 rpm give?",
+      ["10 Hz", "60 Hz", "600 Hz"],
+      0,
+      "Divide 600 turns per minute by 60 seconds per minute. Ten turns give ten cycles each second.",
+      "Convert minutes into seconds.",
+    ),
+  ],
   planet: [
     question(
       "How can a transmission reverse without replacing gears?",

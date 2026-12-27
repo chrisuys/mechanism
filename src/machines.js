@@ -124,6 +124,98 @@ export function machine(
     }
   }
   let phase = 0;
+  if (id === "generator") {
+    const mount = group(scene),
+      rotor = at(group(scene), -0.85, 0.51),
+      pickup = horizontal(scene, 1.57, 0.51),
+      scope = group(scene);
+    box(mount, paint, 0, 0.35, -0.92, 5.22, 2.98, 0.25, 0.13);
+    for (let x of [-2.38, 2.38])
+      for (let y of [-0.91, 1.6]) stud(mount, x, y, -0.8);
+    const hub = axis(rotor, 0, 0, 0);
+    band(hub, steel, 0.235, -1.1, 1.69);
+    band(hub, black, 0.367, 0.3, 0.18);
+    bolts(hub, 6, 0.269, 0.49, 0.045);
+    band(axis(mount, -0.85, 0.51, -0.8), black, 1.46, 0, 0.21, 0.02, 1.29);
+    for (let s of [-1, 1]) {
+      box(rotor, s > 0 ? red : blue, s * 0.64, 0, 0, 1.26, 0.66, 0.63, 0.09);
+      box(rotor, steel, s * 1.238, 0, 0, 0.063, 0.58, 0.54, 0.015);
+      const l = at(group(rotor), s * 0.834, 0, 0.33);
+      if (s > 0) {
+        for (let x of [-0.147, 0.147])
+          box(l, chrome, x, 0, 0, 0.068, 0.438, 0.042);
+        box(l, chrome, 0, 0, 0, 0.065, 0.495, 0.04).rotation.z = 0.61;
+      } else {
+        for (let y of [-0.18, 0, 0.18])
+          box(l, chrome, 0, y, 0, 0.32, 0.063, 0.04);
+        for (let b of [-1, 1])
+          box(l, chrome, -b * 0.124, b * 0.09, 0, 0.067, 0.192, 0.04);
+      }
+    }
+    band(pickup, steel, 0.395, -0.98, 1.93);
+    for (let y of [-0.82, 0.72])
+      band(pickup, black, 0.75, y, 0.103, 0.02, 0.399);
+    for (let j = 0; j < 13; j++)
+      band(pickup, copper, 0.648, -0.708 + j * 0.109, 0.101, 0.032, 0.405);
+    for (let s of [-1, 1]) {
+      pipe(
+        pickup,
+        black,
+        [
+          [0.515, s * 0.65, 0],
+          [0.958, s * 0.65, 0],
+          [1.11, s * 0.5, 0.28],
+        ],
+        0.044,
+      );
+      at(bead(pickup, s > 0 ? red : steel, 0.11), 1.11, s * 0.5, 0.28);
+    }
+    box(scope, black, 0, -1.56, 0.04, 5.22, 1.04, 0.16, 0.07);
+    for (let i = -4; i <= 4; i++)
+      box(scope, steel, i * 0.572, -1.56, 0.132, 0.009, 0.83, 0.008);
+    box(scope, steel, 0, -1.56, 0.13, 4.9, 0.019, 0.011);
+    const trace = Array.from({ length: 81 }, (_, j) =>
+      bead(scope, j === 80 ? gold : glow, j === 80 ? 0.095 : 0.034),
+    );
+    const history = new Array(81).fill(0);
+    let tick = 0;
+    return {
+      scale: [1.02, 0.99, 1.18],
+      get angle() {
+        return phase;
+      },
+      focus(i) {
+        mount.visible = i !== 1;
+        return [
+          [0.24, 0.23, 1],
+          [0, 0, 1],
+          [0.68, 0.39, 1],
+        ][i];
+      },
+      update(dt, speed, v, e) {
+        const time = dt * speed;
+        phase += time * v * 4;
+        rotor.rotation.z = phase;
+        mount.position.z = -1.2 * e;
+        pickup.position.x = 1.57 + 0.75 * e;
+        rotor.position.z = 0.65 * e;
+        tick += time;
+        while (tick >= 0.04) {
+          tick -= 0.04;
+          history.shift();
+          history.push(v * Math.sin(phase - tick * v * 4));
+        }
+        trace.forEach((d, i) =>
+          at(
+            d,
+            (i - 40) * 0.058,
+            -1.56 + 0.38 * (i === 80 ? v * Math.sin(phase) : history[i]),
+            0.17,
+          ),
+        );
+      },
+    };
+  }
   if (id === "planet") {
     const sun = group(scene),
       ring = group(scene),

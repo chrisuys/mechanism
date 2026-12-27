@@ -1,4 +1,18 @@
 const labs = {
+  generator: {
+    labels: ["Rotor", "Peak voltage", "Frequency"],
+    units: "Rotor speed",
+    start: 25,
+    presets: ["Stop", "1,800 rpm", "3,600 rpm"],
+    views: ["Generator", "Voltage", "Exploded"],
+    meters: (v) => [v * 36 + " rpm", v + "%", (v * 0.6).toFixed(1) + " Hz"],
+    notes: [
+      "The red and blue poles sweep past a stationary copper winding. The gold dot shows the voltage now. The cyan line shows its recent history.",
+      "In this ideal model the voltage crosses zero as a pole points straight at the coil. It peaks when the flux changes fastest, between those alignments. Peak voltage is relative to full speed.",
+      "The rotor takes mechanical power. A stationary winding connects to two terminals. To deliver current, connect a load across them.",
+    ],
+    foot: "One pole pair · Ideal sinusoidal flux · Motion slowed",
+  },
   planet: {
     labels: ["Locked", "Driver", "Output"],
     units: "Locked member",

@@ -479,4 +479,34 @@ const lessons = [
       return "Output " + [90, 270, -120][2 * v] + " rpm";
     },
   },
+  {
+    id: "generator",
+    cover: 13,
+    title: "Electric Generator",
+    cat: "Electrical",
+    minutes: 3,
+    text: "A rotating magnet changes the magnetic flux through a stationary coil. This induces an alternating voltage. A closed circuit would let current flow.",
+    tip: "Change the rotor speed and compare the voltage cycles.",
+    speed: (v) => 4 * v,
+    draw(c, v, t) {
+      c.save();
+      c.translate(148, 67);
+      c.rotate(t);
+      box(c, -60, -15, 60, 30, blue);
+      box(c, 0, -15, 60, 30, orange);
+      disk(c, 0, 0, 9, ink);
+      c.restore();
+      for (let j = 0; j < 13; j++) box(c, 226 + 8 * j, 33, 6, 68, "#b85b24");
+      box(c, 55, 130, 315, 60, ink);
+      for (let j = 0; j <= 150; j++)
+        disk(
+          c,
+          61 + 2 * j,
+          160 - 23 * v * Math.sin(t - ((150 - j) * v * 12.8) / 150),
+          j === 150 ? 4 : 1.5,
+          j === 150 ? "#ffc355" : "#69ffff",
+        );
+      return 60 * v + " Hz";
+    },
+  },
 ];

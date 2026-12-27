@@ -1,4 +1,9 @@
 const episodes = {
+  generator: [
+    "electric-generator",
+    "Spin a magnet beside a copper coil and watch the induced AC voltage change with rotor speed.",
+    "Can you produce 60 Hz with a single pole pair?",
+  ],
   planet: [
     "planetary-gearbox",
     "Change which part of a planetary gearbox is locked to switch between forward speeds and reverse.",
@@ -465,6 +470,10 @@ function openReading(l) {
 
 function addChallenge(lesson, slider) {
   const challenges = {
+    generator: [
+      100,
+      "3,600 turns per minute gives 60 revolutions per second and 60 AC cycles per second.",
+    ],
     planet: [
       100,
       "The carrier is fixed. The ring now turns opposite the sun at one third of its speed.",
