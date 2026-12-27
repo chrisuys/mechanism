@@ -1,4 +1,9 @@
 const episodes = {
+  turbo: [
+    "turbocharger",
+    "Follow the exhaust turbine and fresh air compressor, then open the wastegate to control boost.",
+    "Can you reach 1 bar of boost?",
+  ],
   bridge: [
     "bridge-loads",
     "Move a truck across a bridge and see how its weight shifts between the supports.",
@@ -450,6 +455,10 @@ function openReading(l) {
 
 function addChallenge(lesson, slider) {
   const challenges = {
+    turbo: [
+      50,
+      "One bar above ambient. More bypass means less exhaust power at the turbine.",
+    ],
     bridge: [50, "At the center, each support carries half the 12 kN load."],
     arm: [
       100,
@@ -498,7 +507,9 @@ function addChallenge(lesson, slider) {
   function check() {
     if (
       $(".panel").dataset.mode !== "free" ||
-      +slider.value !== goal ||
+      (lesson.id === "turbo"
+        ? +slider.value * (100 - Number($(".extra input").value)) !== 5000
+        : +slider.value !== goal) ||
       challenge.classList.contains("good")
     )
       return;
@@ -507,6 +518,7 @@ function addChallenge(lesson, slider) {
     record("challenge", lesson.id);
   }
   slider.addEventListener("change", check);
+  $(".extra input")?.addEventListener("change", check);
   document
     .querySelectorAll(".steer button")
     .forEach((b) => b.addEventListener("click", check));

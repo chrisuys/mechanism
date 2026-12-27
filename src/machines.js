@@ -124,6 +124,126 @@ export function machine(
     }
   }
   let phase = 0;
+  // Axial machines use local Y along the main shaft.
+  function horizontal(parent, x = 0, y = 0, z = 0) {
+    const g = at(group(parent), x, y, z);
+    g.rotation.z = -pi / 2;
+    return g;
+  }
+  function impeller(parent, r, count, m, twist = 0.5) {
+    band(parent, black, 0.29 * r, -0.22, 0.44);
+    band(parent, chrome, 0.24 * r, -0.245, 0.49);
+    for (let j = 0; j < count; j++) {
+      const b = group(parent);
+      b.rotation.y = (tau * j) / count;
+      const blade = box(
+        b,
+        j === 0 ? gold : m,
+        0,
+        0,
+        r * 0.61,
+        0.088,
+        0.44,
+        r * 0.77,
+        0.03,
+      );
+      blade.rotation.z = twist;
+    }
+  }
+  if (id === "turbo") {
+    const casing = group(scene),
+      shaft = group(horizontal(scene)),
+      wheels = [],
+      streams = [],
+      bypass = group(scene);
+    band(shaft, chrome, 0.145, -1.91, 3.82);
+    band(shaft, black, 0.236, -0.65, 1.3);
+    box(shaft, gold, 0, 0, 0.236, 0.07, 1.29, 0.025, 0.01);
+    for (const s of [-1, 1]) {
+      const g = at(group(shaft), 0, s * 1.32),
+        m = s < 0 ? red : blue;
+      wheels.push(g);
+      impeller(g, 1.07, 13, m, s * 0.62);
+      const shell = horizontal(casing, 1.32 * s);
+      // Translucent scroll around each impeller with an open inspection face.
+      const skin = mat(s < 0 ? 0xff562a : 0x198efb, 0.27);
+      skin.transparent = true;
+      skin.opacity = 0.24;
+      skin.depthWrite = false;
+      mesh(shell, new T.TorusGeometry(1.12, 0.235, 12, 64), skin).rotation.x =
+        pi / 2;
+      for (let y of [-0.32, 0.27])
+        band(shell, steel, 1.23, y, 0.05, 0.013, 1.115);
+      const pipeEnd = at(group(casing), s * 1.32, 0, 0.99);
+      band(pipeEnd, m, 0.31, 0.45, 1.09, 0.01, 0.225);
+      band(pipeEnd, steel, 0.389, 1.48, 0.11, 0.015, 0.214);
+      bolts(pipeEnd, 6, 0.319, 1.59, 0.04);
+      band(shell, black, 0.32, -0.54, 1.08, 0.015, 0.27);
+      for (let j = 0; j < 16; j++)
+        streams.push({ s, j, d: bead(scene, s < 0 ? orange : glow, 0.072) });
+    }
+    pipe(
+      bypass,
+      copper,
+      [
+        [-1.32, 1.28, 0.99],
+        [-2.18, 1.28, 0.99],
+        [-2.54, 0.77, 0.65],
+        [-2.62, 0, 0.25],
+      ],
+      0.098,
+    );
+    const valve = box(bypass, gold, -2.17, 1.28, 1, 0.55, 0.105, 0.25);
+    const extra = Array.from({ length: 6 }, () => bead(bypass, red, 0.115));
+    let exhaust = 0;
+    return {
+      scale: [0.94, 0.91, 1.14],
+      focus(i) {
+        casing.visible = i !== 1;
+        return [
+          [0.62, 0.34, 1],
+          [-0.49, 0.2, 1],
+          [0.46, 0.44, 1],
+        ][i];
+      },
+      update(dt, speed, v, e, view, gate = 0) {
+        exhaust += dt * speed * v;
+        phase += dt * speed * v * (1 - gate);
+        shaft.rotation.y = phase * 5;
+        wheels.forEach(
+          (w, i) => (w.position.y = (i ? 1 : -1) * (1.32 + 0.96 * e)),
+        );
+        casing.position.z = -1.4 * e;
+        bypass.visible = e < 0.12;
+        valve.rotation.z = (gate * pi) / 2;
+        extra.forEach((d, j) => {
+          d.visible = gate > 0 && v > 0;
+          const t = (j / 6 + exhaust * gate) % 1;
+          at(
+            d,
+            -1.32 - 1.3 * Math.sin((t * pi) / 2),
+            1.28 * Math.cos((t * pi) / 2),
+            1 - 0.68 * t,
+          );
+        });
+        for (const { s, j, d } of streams) {
+          d.visible = v > 0 && gate < 1 && e < 0.12;
+          const t = (j / 16 + phase * 0.55) % 1,
+            q = s < 0 ? t : 1 - t;
+          if (q < 0.46) at(d, s * 1.32, 2 - 3.9 * q, 1.04);
+          else {
+            const a = (q - 0.46) / 0.54;
+            at(
+              d,
+              s * (1.32 + 1.84 * a),
+              0.21,
+              1.04 - 0.84 * Math.min(1, a * 3),
+            );
+          }
+        }
+      },
+    };
+  }
   if (id === "bridge") {
     const deck = group(scene),
       truck = group(scene),

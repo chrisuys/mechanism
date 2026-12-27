@@ -15,6 +15,50 @@ const experiment = (prompt, view, target, why, hint) => ({
   hint,
 });
 const sessions = {
+  turbo: [
+    question(
+      "What crosses from the exhaust side to the fresh air side?",
+      ["Hot exhaust", "Power through a shaft", "Fuel"],
+      1,
+      "The exhaust turns a turbine. A shaft transfers its rotation to the compressor while the gas paths stay separate.",
+    ),
+    experiment(
+      "Set the engine to 3,000 rpm with the bypass closed.",
+      0,
+      50,
+      "In this example the compressor raises the intake pressure by 1 bar above ambient. This pressure rise is called boost.",
+      "Select the middle preset.",
+    ),
+    experiment(
+      "Double the engine speed. Watch both wheels and check the boost.",
+      1,
+      100,
+      "Our simplified model reaches 2 bar. To limit boost, a wastegate can divert some exhaust around the turbine.",
+      "Choose 6,000 rpm.",
+    ),
+    question(
+      "At the same engine speed, what reduces turbine power?",
+      [
+        "Opening the wastegate",
+        "Closing the wastegate",
+        "Adding a larger fuel tank",
+      ],
+      0,
+      "The bypass gives exhaust another route. Less exhaust drives the wheel.",
+      "Look for the pipe around the turbine.",
+    ),
+    question(
+      "Why can boost help an engine make more power?",
+      [
+        "It recycles all the exhaust",
+        "It creates fuel",
+        "It can put more oxygen in each cylinder",
+      ],
+      2,
+      "More oxygen allows more fuel to burn during a power stroke.",
+      "What does the compressor supply?",
+    ),
+  ],
   differential: [
     question(
       "A car turns right without slipping. Which rear wheel travels farther?",
@@ -490,6 +534,11 @@ function startSession(lesson, slider, views) {
     mode.textContent = free ? "Guided lesson" : "Explore model";
     for (const el of [progress, guide, feedback, actions]) el.hidden = free;
     if (free) return;
+    const extra = $(".extra input");
+    if (extra) {
+      extra.value = 0;
+      extra.oninput();
+    }
     if (restore) {
       $("#stepName").textContent = snapshot.title;
       views[snapshot.view]?.click();

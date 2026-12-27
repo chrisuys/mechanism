@@ -310,7 +310,7 @@ export function model(canvas, id = "differential") {
       },
     };
   }
-  let previous;
+  let previous, previousExtra;
   let dirty = true;
   orbit.addEventListener("change", () => (dirty = true));
   let width,
@@ -348,19 +348,27 @@ export function model(canvas, id = "differential") {
       rig.step?.(direction);
       dirty = true;
     },
-    draw(dt, speed, bias) {
+    draw(dt, speed, bias, extra = 0) {
       if (canvas.clientWidth !== width || canvas.clientHeight !== height)
         resize();
       const moving =
         Math.abs((view === 2 ? 1 : 0) - spread) > 0.001 ||
         (goal && goal.distanceTo(camera.position) > 0.001);
-      if (bias === previous && !speed && !moving && !dirty && !orbit.update())
+      if (
+        bias === previous &&
+        extra === previousExtra &&
+        !speed &&
+        !moving &&
+        !dirty &&
+        !orbit.update()
+      )
         return;
       const ease = 1 - Math.exp(-dt * 6);
       if (goal) camera.position.lerp(goal, ease);
       spread += ((view === 2 ? 1 : 0) - spread) * ease;
       previous = bias;
-      rig.update(dt, speed, bias, spread, view);
+      previousExtra = extra;
+      rig.update(dt, speed, bias, spread, view, extra);
       dirty = false;
       orbit.update();
       renderer.render(scene, camera);

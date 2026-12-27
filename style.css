@@ -1198,3 +1198,6 @@ article footer a:first-child,
  [data-lab="motor"] .transport button {padding-inline: 10px}
  [data-lab="motor"] #hint {right:10px;max-width:68px}
 }
+.extra{display:block;font-size:14px;font-weight:bold;margin-top:10px}
+.extra output{display:inline;color:#0872c5}
+.panel:not([data-mode="free"]) .extra{display:none}

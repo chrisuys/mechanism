@@ -406,4 +406,27 @@ const lessons = [
       return "Reach " + (100 * Math.cos(a)).toFixed(1) + " cm";
     },
   },
+  {
+    id: "turbo",
+    cover: 10,
+    title: "Turbocharger",
+    cat: "Automotive",
+    minutes: 3,
+    text: "Hot exhaust drives a turbine. Its shaft turns a compressor that packs fresh air into the engine. The two gas streams stay separate.",
+    tip: "Raise engine speed. In free exploration, open the wastegate to bypass the turbine.",
+    speed: (v) => v * 5,
+    draw(c, v, t, g = 0) {
+      box(c, 99, 88, 222, 14);
+      for (let s of [-1, 1]) {
+        let x = 210 + s * 102;
+        disk(c, x, 95, 67, s < 0 ? orange : blue);
+        gear(c, x, 95, 52, t, s < 0 ? "#d74421" : "#1772aa");
+        c.fillStyle = ink;
+        c.font = "bold 14px Arial";
+        c.textAlign = "center";
+        c.fillText(s < 0 ? "Exhaust turbine" : "Air compressor", x, 183);
+      }
+      return (2 * v * (1 - g)).toFixed(2) + " bar";
+    },
+  },
 ];

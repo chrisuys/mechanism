@@ -4,6 +4,7 @@ const paths = {
   Completed: "M21 12a9 9 0 1 1-9-9h3M9 11l3 3 9-10",
   Search: "M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0",
   All: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+  Automotive: "M2 16v-5l3-6h14l3 6v5H2zm1-6h18M5 16v3m14-3v3M6 13h2m8 0h2",
   Robotics:
     "M3 21h10m-8 0v-4h6v4M6 17l-2-9 4-4 8 5m-7 8L7 9l2-2 6 4m0-2 2-2 3 3-3 3-2-2zM18 12l3 3m-4 1v3h3m1-5h2v3",
   Structures: "M2 14h20M5 20V5m14 15V5M2 10l3-4q7 13 14 0l3 4M9 11v3m6-3v3",
@@ -272,6 +273,20 @@ async function openLab(l) {
       .querySelectorAll(".steer button")
       .forEach((b, i) => (b.textContent = spec.presets[i]));
   }
+  let extra;
+  if (spec?.extra) {
+    $("#controls").insertAdjacentHTML(
+      "beforeend",
+      '<label class="extra">' +
+        spec.extra +
+        ' <output>0%</output><input type="range" min="0" max="100" step="5" value="0"></label>',
+    );
+    extra = $(".extra input");
+    extra.oninput = () => {
+      $(".extra output").textContent = extra.value + "%";
+      describe();
+    };
+  }
   modal.showModal();
   let sim;
   if (!window.no3d) {
@@ -308,9 +323,13 @@ async function openLab(l) {
       dispose() {},
       draw(dt, speed, bias) {
         const v = l.id === "differential" ? bias + 0.5 : bias;
-        phase += dt * speed * (l.speed ? l.speed(v) : 1);
+        phase +=
+          dt *
+          speed *
+          (l.speed ? l.speed(v) : 1) *
+          (1 - (extra?.value || 0) / 100);
         ctx.clearRect(0, 0, 420, 190);
-        l.draw(ctx, v, phase);
+        l.draw(ctx, v, phase, (extra?.value || 0) / 100);
       },
     };
   }
@@ -356,7 +375,7 @@ async function openLab(l) {
   function describe() {
     const v = +slider.value;
     if (spec) {
-      const values = spec.meters(v);
+      const values = spec.meters(v, Number(extra?.value || 0));
       document
         .querySelectorAll(".meters b")
         .forEach((b, i) => (b.textContent = values[i]));
@@ -461,6 +480,7 @@ async function openLab(l) {
       Math.min(0.1, (now - last) / 1000),
       paused ? 0 : slow ? 0.18 : 0.72,
       slider.value / 100,
+      (extra?.value || 0) / 100,
     );
     if (motor) {
       const v = slider.value / 100,

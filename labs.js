@@ -1,4 +1,23 @@
 const labs = {
+  turbo: {
+    labels: ["Engine", "Bypass", "Boost"],
+    units: "Engine speed",
+    start: 35,
+    presets: ["Stop", "3,000 rpm", "6,000 rpm"],
+    views: ["Turbo", "Shaft", "Exploded"],
+    extra: "Wastegate bypass",
+    meters: (v, g = 0) => [
+      60 * v + " rpm",
+      g + "%",
+      (v * 0.02 * (1 - g / 100)).toFixed(2) + " bar",
+    ],
+    notes: [
+      "Orange exhaust enters the red side from above. Fresh air enters the blue side from the right and leaves through the top. Try raising engine speed.",
+      "The shaft carries power between the wheels. Open the wastegate to route exhaust around the turbine. Less power reaches the compressor.",
+      "The housings keep the streams separate. Real boost also depends on load, turbine design and engine controls.",
+    ],
+    foot: "Illustrative boost above ambient · Motion slowed",
+  },
   pump: {
     labels: ["Shaft", "Per turn", "Ideal flow"],
     units: "Shaft speed",
