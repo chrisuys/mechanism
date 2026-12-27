@@ -15,6 +15,42 @@ const experiment = (prompt, view, target, why, hint) => ({
   hint,
 });
 const sessions = {
+  suspension: [
+    question(
+      "What happens to tension if you pull a loaded cable almost flat?",
+      ["It rises", "It disappears", "It stays the same"],
+      0,
+      "A flatter cable directs less of its pull upward. It needs more tension to hold the same load.",
+    ),
+    experiment(
+      "Set just 10 m of sag. Check the horizontal pull.",
+      1,
+      0,
+      "The horizontal pull is 1,200 kN per cable. Each tower also takes 480 kN vertically from this span, giving about 1,292 kN of peak cable tension.",
+      "Select 10 m.",
+    ),
+    experiment(
+      "Double the sag without changing the deck load.",
+      0,
+      50,
+      "With 20 m of sag the horizontal pull halves to 600 kN. Peak tension falls to about 768 kN because the vertical share stays the same.",
+      "Choose 20 m.",
+    ),
+    question(
+      "Which parts carry the deck load mainly in compression?",
+      ["The main cables", "The vertical hangers", "The towers"],
+      2,
+      "The cables pull down on the tower tops. The towers pass the load into the foundations.",
+      "Think about which pieces get squeezed.",
+    ),
+    question(
+      "Raise the tower tops and the cable midpoint equally. What happens to horizontal pull?",
+      ["It doubles", "It stays the same", "It halves"],
+      1,
+      "The difference in height is unchanged. With the same span, load and sag, horizontal pull stays the same.",
+      "Sag is measured from the top of a tower to the lowest point on the main cable.",
+    ),
+  ],
   fridge: [
     question(
       "Why does the outside coil of a working fridge feel warm?",

@@ -291,10 +291,7 @@ async function openLab(l) {
         ' <output>0%</output><input type="range" min="0" max="100" step="5" value="0"></label>',
     );
     extra = $(".extra input");
-    extra.oninput = () => {
-      $(".extra output").textContent = extra.value + "%";
-      describe();
-    };
+    extra.oninput = describe;
   }
   modal.showModal();
   let sim;
@@ -336,7 +333,7 @@ async function openLab(l) {
           dt *
           speed *
           (l.speed ? l.speed(v) : 1) *
-          (1 - (extra?.value || 0) / 100);
+          (l.id === "turbo" ? 1 - (extra?.value || 0) / 100 : 1);
         ctx.clearRect(0, 0, 420, 190);
         l.draw(ctx, v, phase, (extra?.value || 0) / 100);
       },
@@ -384,6 +381,9 @@ async function openLab(l) {
   function describe() {
     const v = +slider.value;
     if (spec) {
+      if (extra)
+        $(".extra output").textContent =
+          spec.extraValue?.(v, +extra.value) ?? extra.value + "%";
       const values = spec.meters(v, Number(extra?.value || 0));
       document
         .querySelectorAll(".meters b")

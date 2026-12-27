@@ -545,4 +545,34 @@ const lessons = [
       return ["Compressor", "Condenser", "Valve", "Evaporator"][k];
     },
   },
+  {
+    id: "suspension",
+    cover: 15,
+    title: "Suspension Bridge",
+    cat: "Structures",
+    minutes: 4,
+    text: "Vertical hangers transfer the deck load to curved cables. The cables pull on the towers and anchorages. Adjust the sag and see how the horizontal pull changes.",
+    tip: "Change sag while the supported load stays fixed.",
+    draw(c, v, t, h = 0) {
+      let low = 113 - 20 * h,
+        top = low - 25 - 50 * v;
+      box(c, 25, 143, 370, 9, ink);
+      for (const x of [89, 321]) box(c, x - 6, top, 12, 174 - top, blue);
+      c.lineWidth = 4;
+      c.strokeStyle = orange;
+      c.beginPath();
+      c.moveTo(30, 141);
+      for (let j = -10; j <= 10; j++) {
+        let x = 205 + 11.6 * j,
+          y = low + (top - low) * (j / 10) ** 2;
+        c.lineTo(x, y);
+        box(c, x, y, 2, 144 - y);
+      }
+      c.lineTo(390, 141);
+      c.stroke();
+      for (let i = 0; i < 5; i++)
+        box(c, 28 + ((i * 70 + 30 * t) % 350), 134, 17, 9, orange);
+      return Math.round(1200 / (1 + 2 * v)) + " kN horizontal pull";
+    },
+  },
 ];

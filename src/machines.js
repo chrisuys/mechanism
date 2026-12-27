@@ -124,6 +124,114 @@ export function machine(
     }
   }
   let phase = 0;
+  if (id === "suspension") {
+    const deck = group(scene),
+      cables = [],
+      towers = [],
+      cars = [],
+      water = group(scene);
+    box(water, paint, 0, -1.56, 0, 7.56, 0.17, 2.04, 0.075);
+    box(deck, black, 0, -0.513, 0, 7.52, 0.185, 1.18);
+    for (let i = -12; i <= 12; i++)
+      box(deck, chrome, 0.292 * i, -0.41, 0, 0.14, 0.025, 0.033, 0.004);
+    for (const s of [-1, 1]) {
+      const tower = at(group(scene), 2.12 * s, 0, 0);
+      towers.push(tower);
+      box(tower, steel, 0, -1.34, 0, 0.55, 0.44, 1.94);
+      box(tower, black, 0, -1.12, 0, 0.43, 0.095, 1.77);
+      for (let z of [-0.7, 0.7]) {
+        box(tower, blue, 0, -0.81, z, 0.238, 0.62, 0.24);
+        box(tower, steel, 0, -0.58, z, 0.302, 0.15, 0.31);
+        box(deck, steel, 0, -0.61, z * 0.81, 7.48, 0.089, 0.096);
+        box(deck, orange, 0, -0.38, z * 0.81, 7.48, 0.048, 0.042);
+        box(deck, steel, 3.56 * s, -0.41, z, 0.28, 0.29, 0.28);
+      }
+      const top = group(tower);
+      tower.userData.top = top;
+      for (let z of [-0.7, 0.7]) {
+        box(top, blue, 0, 0.5, z, 0.212, 1, 0.207);
+        box(top, chrome, 0, 1, z, 0.239, 0.074, 0.235);
+      }
+      for (let y of [0.14, 0.76]) box(top, blue, 0, y, 0, 0.151, 0.094, 1.45);
+      for (let j = 0; j < 4; j++) {
+        const car = at(group(scene), 0, -0.318, s * 0.247);
+        box(car, j % 2 ? gold : red, 0, 0, 0, 0.373, 0.117, 0.205, 0.037);
+        box(car, steel, 0, 0.077, 0, 0.222, 0.091, 0.188, 0.032);
+        for (let k of [-1, 1])
+          band(
+            axis(car, 0.108 * k, -0.044, 0),
+            black,
+            0.055,
+            -0.113,
+            0.226,
+            0.006,
+          );
+        cars.push({ s, j, car });
+      }
+    }
+    for (let s of [-1, 1]) {
+      const g = at(group(scene), 0, 0, s * 0.7),
+        spans = [],
+        hangers = [];
+      for (let j = 0; j < 26; j++)
+        spans.push(
+          mesh(g, new T.CylinderGeometry(0.046, 0.046, 1, 10), orange),
+        );
+      for (let j = 1; j < 24; j += 2)
+        hangers.push(box(g, chrome, 0, 0, 0, 0.034, 1, 0.034, 0.009));
+      cables.push({ s, g, spans, hangers });
+    }
+    return {
+      scale: [1.06, 1.01, 1.19],
+      focus(i) {
+        water.visible = i !== 1;
+        return [
+          [0.36, 0.24, 1],
+          [0, 0.01, 1],
+          [0.54, 0.35, 1],
+        ][i];
+      },
+      update(dt, speed, v, e, view, extra = 0) {
+        const sag = 0.424 * (1 + 2 * v),
+          low = -0.4 + 0.34 + 0.424 * extra,
+          height = low + sag;
+        for (const tower of towers) {
+          tower.userData.top.position.y = -0.5;
+          tower.userData.top.scale.y = height + 0.5;
+        }
+        for (const { s, g, spans, hangers } of cables) {
+          g.position.z = s * (0.7 + e * 0.76);
+          function point(i) {
+            return i < 0
+              ? [-3.56, -0.31]
+              : i > 24
+                ? [3.56, -0.31]
+                : [((i - 12) * 2.12) / 12, low + sag * ((i - 12) / 12) ** 2];
+          }
+          spans.forEach((seg, j) => {
+            const [x, y] = point(j - 1),
+              [X, Y] = point(j);
+            at(seg, (x + X) / 2, (y + Y) / 2);
+            seg.rotation.z = Math.atan2(Y - y, X - x) - pi / 2;
+            seg.scale.y = Math.hypot(X - x, Y - y) + 0.024;
+          });
+          hangers.forEach((h, j) => {
+            const [x, y] = point(j * 2 + 1);
+            at(h, x, (y - 0.5) / 2);
+            h.scale.y = y + 0.5;
+          });
+        }
+        phase += dt * speed * 0.85;
+        for (const { s, j, car } of cars) {
+          car.position.x = s * (((phase + 1.9 * j) % 7.6) - 3.8);
+          car.visible = Math.abs(car.position.x) < 3.62;
+          car.position.y = -0.318 - e * 0.39;
+        }
+        deck.position.y = -e * 0.39;
+        water.position.y = -e * 0.3;
+      },
+    };
+  }
   if (id === "fridge") {
     const rack = group(scene),
       unit = at(group(scene), 0, 1.18),

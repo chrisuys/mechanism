@@ -1,4 +1,27 @@
 const labs = {
+  suspension: {
+    labels: ["Sag", "Horiz. pull", "Peak tension"],
+    units: "Cable sag",
+    start: 25,
+    presets: ["10 m", "20 m", "30 m"],
+    extra: "Tower height above deck",
+    extraValue: (v, h) => (18 + 0.2 * v + 0.1 * h).toFixed(1) + " m",
+    views: ["Bridge", "Cables", "Exploded"],
+    meters: (v) => {
+      let H = 1200 / (1 + 0.02 * v);
+      return [
+        (10 + 0.2 * v).toFixed(1) + " m",
+        Math.round(H) + " kN",
+        Math.round(Math.hypot(H, 480)) + " kN",
+      ];
+    },
+    notes: [
+      "Orange main cables carry tension. Steel hangers suspend the deck. Blue towers carry compression. Vehicles show traffic direction. The calculation uses a steady, evenly spread load.",
+      "Sag is the drop from tower top to cable midpoint. A flatter cable needs a greater horizontal pull. Raising both ends and the midpoint together preserves sag and tension.",
+      "The end anchors resist the pull. Each cable supports 960 kN over a 100 m main span. The vertical share at each tower is 480 kN. Peak tension combines this with horizontal pull.",
+    ],
+    foot: "Uniform deck load · Per main cable · Illustrative traffic",
+  },
   fridge: {
     labels: ["Component", "Pressure", "Exit state"],
     units: "Position in cycle",

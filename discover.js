@@ -1,4 +1,9 @@
 const episodes = {
+  suspension: [
+    "suspension-bridge",
+    "Adjust the sag of a suspension bridge and see how curved cables carry a steady deck load.",
+    "Can you reduce horizontal pull from 1,200 to 600 kN per cable?",
+  ],
   fridge: [
     "refrigeration-cycle",
     "Trace changing refrigerant pressure and phase through a refrigerator and locate the two heat exchangers.",
@@ -475,6 +480,10 @@ function openReading(l) {
 
 function addChallenge(lesson, slider) {
   const challenges = {
+    suspension: [
+      50,
+      "Doubling sag halves the horizontal pull. Total cable tension falls by less because the vertical load remains.",
+    ],
     fridge: [
       100,
       "The cold evaporator takes in heat. Refrigerant leaves as low-pressure vapor.",

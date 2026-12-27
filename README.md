@@ -58,3 +58,12 @@ The open belt follows external tangents between pulleys with a 1:2 diameter rati
 Bridge Loads uses a simply supported span with one 12 kN point load. For position x as a fraction of the span from the left, the right reaction is 12x kN and the left is 12(1 − x) kN. The arrows show only the truck's contribution. The model ignores deck weight, dynamics and the distance between axles.
 
 Robot Arm uses two rigid 50 cm links. The elbow bend is measured from straight. The shoulder rises by half the bend and the wrist rotates to keep the gripper vertical. The wrist stays level with the shoulder at a reach of 100 cos(bend / 2) cm. For labs that sweep a position slider, set cycle to true in labs.js. Manual input pauses the sweep.
+
+### Episodes 11–16
+
+- Turbocharger uses a teaching curve of 2 bar times the normalized engine speed times the fraction of exhaust reaching the turbine. This is not a vehicle calibration. Wastegate bypass is adjustable in free exploration.
+- Jet Engine represents one turbojet shaft with four compressor rows and two turbine rows. Throttle sets an illustrative steady speed. Startup, coast-down and thrust calculations are excluded.
+- Planetary Gearbox uses a 12-tooth sun, three 12-tooth planets and a 36-tooth internal ring. With signed speeds, sun + 3 × ring = 4 × carrier. Mode changes preserve angular position and idealize clutch operation.
+- Electric Generator uses one pole pair, sinusoidal flux and peak induced voltage proportional to rotor speed. The trace shows normalized open-circuit voltage in slow motion.
+- Refrigeration Cycle follows an ideal vapor-compression loop. The pointer selects the component to inspect without changing the operating point. Colors distinguish the high and low pressure sides.
+- Suspension Bridge uses a uniform 960 kN per main cable over a 100 m horizontal span. With sag f in meters the horizontal pull is 12000/f kN. Peak main-span tension combines that with 480 kN vertically. Traffic is illustrative. The second control raises the saddle and midspan together at fixed sag.
