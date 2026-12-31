@@ -1,3 +1,4 @@
+import { launchModel } from "./launch.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 const pi = Math.PI,
@@ -124,6 +125,35 @@ export function machine(
     }
   }
   let phase = 0;
+  const added = launchModel(id, {
+    scene,
+    mesh,
+    group,
+    mat,
+    band,
+    bolts,
+    steel,
+    black,
+    chrome,
+    orange,
+    gold,
+    blue,
+    red,
+    paint,
+    copper,
+    green,
+    glow,
+    at,
+    box,
+    axis,
+    pipe,
+    bead,
+    stud,
+    spur,
+    horizontal,
+    impeller,
+  });
+  if (added) return added;
   if (id === "suspension") {
     const deck = group(scene),
       cables = [],

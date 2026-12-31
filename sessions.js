@@ -665,6 +665,10 @@ const sessions = {
   ],
 };
 
+for (const lesson of additions)
+  sessions[lesson.id] = lesson.steps.map((args, i) =>
+    (i === 1 || i === 2 ? experiment : question)(...args),
+  );
 function startSession(lesson, slider, views) {
   const steps = sessions[lesson.id];
   const storageKey = "session-v1-" + lesson.id;

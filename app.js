@@ -1,4 +1,7 @@
 const paths = {
+  Pneumatics: "M3 7h13v10H3zM11 7v10m0-5h10m0-4v8M1 12h2",
+  Energy: "M2 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 0-3-3M5 16h8a3 3 0 1 1-3 3",
+  Optics: "M12 2q-9 10 0 20 9-10 0-20zM1 7h11l11 9M1 17h11l11-9",
   Explore: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M16 8l-3 5-5 3 3-5z",
   Saved: "M5 21V4q0-2 2-2h10q2 0 2 2v17l-7-5z",
   Completed: "M21 12a9 9 0 1 1-9-9h3M9 11l3 3 9-10",
@@ -124,7 +127,7 @@ function render() {
             : done
               ? "Review lesson"
               : "Start lesson";
-        return `<article><a href="#${l.id}"><img src="/${l.cover}.webp" alt=""><div class=meta><span>${icon(l.cat) + l.cat}</span> · ${icon("time")} ${l.minutes} min ${done ? icon("Completed") : ""}</div><h2>${l.title + icon("arrow")}</h2></a><button aria-label="Save ${l.title}" aria-pressed="${saved}" class="round ${saved ? "saved" : ""}" onclick="toggle('Saved','${l.id}');if(state.Saved.includes('${l.id}'))record('save','${l.id}')">${icon("Saved")}</button><footer>${episodes[l.id] ? `<a href="${permalink(l)}" data-watch="${l.id}">${icon("play")}${stats.watched.includes(l.id) ? "Replay" : "Watch"} · 30s</a>` : ""}<a href="#${l.id}">${status}</a></footer></article>`;
+        return `<article><a href="#${l.id}"><img loading="lazy" src="/${l.cover}.webp" alt=""><div class=meta><span>${icon(l.cat) + l.cat}</span> · ${icon("time")} ${l.minutes} min ${done ? icon("Completed") : ""}</div><h2>${l.title + icon("arrow")}</h2></a><button aria-label="Save ${l.title}" aria-pressed="${saved}" class="round ${saved ? "saved" : ""}" onclick="toggle('Saved','${l.id}');if(state.Saved.includes('${l.id}'))record('save','${l.id}')">${icon("Saved")}</button><footer>${episodes[l.id] ? `<a href="${permalink(l)}" data-watch="${l.id}">${icon("play")}${stats.watched.includes(l.id) ? "Replay" : "Watch"} · 30s</a>` : ""}<a href="#${l.id}">${status}</a></footer></article>`;
       })
       .join("") ||
     `<div class=empty><p>${query.value || category !== "All" ? "No matching lessons." : tab === "Saved" ? "Bookmark a discovery to save its video and lesson here." : "Watch a discovery or start a lesson to see your progress."}</p><a href="/#Library">Browse library ${icon("arrow")}</a></div>`;

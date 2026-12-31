@@ -263,3 +263,4 @@ const labs = {
     foot: "Two 50 cm links · Reach to wrist center",
   },
 };
+for (const lesson of additions) labs[lesson.id] = lesson.lab;

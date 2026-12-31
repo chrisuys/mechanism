@@ -5,6 +5,8 @@ const source = read("index.html");
 const { lessons, episodes } = vm.runInNewContext(
   read("lessons.js") +
     "\n" +
+    read("library.js") +
+    "\n" +
     read("discover.js").split("const clips")[0] +
     "\n;({lessons,episodes})",
 );

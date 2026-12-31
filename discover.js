@@ -80,7 +80,18 @@ const episodes = {
     "Can you bring the two poles within 14 mm of each other?",
   ],
 };
-const clips = lessons.filter((l) => episodes[l.id]);
+for (const lesson of additions)
+  episodes[lesson.id] = [lesson.slug, lesson.text, lesson.challenge];
+// Alternate topics in the same order as the launch calendar. Future clips append automatically.
+const launchOrder =
+  "differential jet motor arm pump suspension turbo bearing gas gears brake field geneva wind piston bridge solenoid rack fridge gripper planet joint generator yoke press cam spring belt lens lever".split(
+    " ",
+  );
+const rank = (id) =>
+  launchOrder.includes(id) ? launchOrder.indexOf(id) : launchOrder.length;
+const clips = lessons
+  .filter((l) => episodes[l.id])
+  .sort((a, b) => rank(a.id) - rank(b.id));
 const permalink = (l) => "/learn/" + episodes[l.id][0] + "/";
 const selectedClip = () =>
   clips.findIndex(
@@ -311,7 +322,7 @@ function initFeed() {
     )
       .map(
         (other) =>
-          `<a href="${permalink(other)}" data-watch="${other.id}"><img src="/${other.cover}.webp" alt=""><div>${other.title}<small>${other.cat} · 30 sec</small></div></a>`,
+          `<a href="${permalink(other)}" data-watch="${other.id}"><img loading="lazy" src="/${other.cover}.webp" alt=""><div>${other.title}<small>${other.cat} · 30 sec</small></div></a>`,
       )
       .join("");
     update();
@@ -542,6 +553,7 @@ function addChallenge(lesson, slider) {
       "The poles are 14 mm apart. The lines bunch together as the field strengthens.",
     ],
   };
+  if (lesson.lab) challenges[lesson.id] = [lesson.goal, lesson.why];
   if (!challenges[lesson.id]) return;
   const [goal, why] = challenges[lesson.id];
   const challenge = document.createElement("div");
